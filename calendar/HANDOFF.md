@@ -866,3 +866,15 @@ Folder + manifest observations are uncommitted docs after 4529d54. Next preserve
 ## iCloud verification repository checkpoint — 2026-11-19
 
 Owner authorized preserving the iPad folder/manifest verification. This documentation-only update records the checksum/count match and accurately separates local restore, OS-reported upload and iPad manifest access. No snapshots, configuration, keys, credentials or note contents are staged. Earlier uncommitted references describe the observation checkpoint. Main/public deployment remains unchanged.
+
+## Owner-tested UI checkpoint — 2026-11-25
+
+Owner reports testing mode works well with no obvious problems, and accepted the compact Week/read-only full-note layout. Changes include Health Calendar import help; Month/Week two-tap date navigation; selected-date week navigation; Today selection; removal of note dots; and full saved notes in read-only Month/Week details with editing in Day. This is owner-reported everyday acceptance, not production authentication or exhaustive device/recovery certification.
+
+Owner authorized a repository checkpoint, account/security review and isolated backup recovery verification. Scheduled portable exports and automatic pillars/Shensha are explicitly deferred until after publication. Existing hourly service backups remain active. Do not publish or change live authentication as part of this review.
+
+### Checkpoint validation and recovery outcome
+
+On 2026-11-25: 33 TypeScript tests and 73 Python tests passed; Python socket tests required sandbox escalation. Lint, production build and diff whitespace checks passed (existing large-bundle advisory remains). Updated the note browser regression to enter Day before editing; it passed save/reload, draft preservation, injected write failure/retry, export/history and delete/reload at mobile width. Month/Week selection regressions were previously passed after read-only detail changes.
+
+Latest selected-folder snapshot restored separately with exact 81 note-operation / 41 current-record / one settings-operation match; see BACKUP_RECOVERY.md. No live replacement or independent-device download performed. PUBLICATION_SECURITY_REVIEW.md records options and conditional recommendation: Supabase is optional, production synchronized login is still unfinished, and owner account/access scope answers remain pending. Do not infer open registration or Internet exposure. Scheduled exports and automatic pillars/Shensha deferred until after publication.

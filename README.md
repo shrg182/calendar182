@@ -26,6 +26,8 @@ To recover earlier text, open a date → Note history → choose a version → U
 
 ## Project documentation
 
+See the [todo list](docs/TODO.md) for proposed scheduled monthly, quarterly, and yearly data exports.
+
 The application and Git repository root is `calendar182/`. Run development commands from this directory. The nested [`calendar/`](calendar/) folder preserves the moved planning workspace: design briefs, reviews, and early audit snapshots. Current application documentation lives in [`docs/`](docs/); the consolidated development handoff is [`calendar/HANDOFF.md`](calendar/HANDOFF.md).
 
 ## Isolated computer-sync test
