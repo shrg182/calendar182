@@ -14,7 +14,7 @@ This candidate is a public calendar preview, not completion of the first-release
 - Lint and TypeScript compilation passed; ordinary and isolated computer builds succeeded. The existing JavaScript bundle-size advisory remains.
 - Chrome and WebKit verified seven-date batch Save, failed-save draft retention/retry, reload, deletion/history and narrow layouts.
 - Chrome and WebKit verified account-scoped portable exports, schedule controls, stale-account/epoch/origin rejection, missing destination/retry, retained drafts, public manual downloads and due reminders.
-- Chrome note persistence, reviewed legacy import and history recovery checks passed. The import harness now selects a fixed civil date and explicitly opens Day, removing its stale one-tap assumption.
+- Chrome note persistence, reviewed legacy import, history recovery and Shensha/settings/navigation checks passed. The import harness now selects a fixed civil date and explicitly opens Day, removing its stale one-tap assumption. The Shensha harness likewise opens Day explicitly, uses the current two-tap Week interaction and selects Today before asserting the current week.
 - The generated narrow export-panel screenshot was visually inspected; controls and destination/status text fit without horizontal overflow.
 
 ## Physical-device acceptance still pending
