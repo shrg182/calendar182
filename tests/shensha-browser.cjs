@@ -70,7 +70,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
  await viewButtons.getByRole('button',{name:'Month',exact:true}).click();
  await page.getByLabel('Find date',{exact:true}).fill('2026-10-22');await page.getByRole('button',{name:'Show date',exact:true}).click();
  assert.equal(await page.getByRole('region',{name:'Upcoming Shensha matches'}).count(),0);
- await page.getByRole('button',{name:'Save note',exact:true}).click();await page.getByText('Saved on this device.',{exact:true}).waitFor();await page.reload();await page.getByRole('button',{name:'Settings',exact:true}).click();await day();assert.ok(await page.locator('[data-shensha=kongwang]').count()>0);
+ await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByText('1 note saved on this device.',{exact:true}).waitFor();await page.reload();await page.getByRole('button',{name:'Settings',exact:true}).click();await day();assert.ok(await page.locator('[data-shensha=kongwang]').count()>0);
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)}
  await page.locator('.shensha-day').screenshot({path:'/tmp/calendar-shensha-desktop.png'});await page.setViewportSize({width:390,height:844});await page.locator('.shensha-day').screenshot({path:'/tmp/calendar-shensha-mobile.png'});
  // Another tab saves while this tab has a draft: refuse to overwrite its settings.

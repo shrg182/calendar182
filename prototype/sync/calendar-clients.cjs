@@ -25,21 +25,21 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const syncStatus=p=>syncPanel(p).getByRole('status');
   for(const p of [A,B])p.on('pageerror',e=>errors.push(e.message));
   async function waitIdle(p){await p.waitForFunction(()=>{const b=document.querySelector('.computer-sync button');return b&&!b.disabled})}
-  async function openDate(p){await p.getByLabel('Find date',{exact:true}).fill('2026-11-17');await p.getByRole('button',{name:'Show date',exact:true}).click();await editor(p).waitFor()}
+  async function openDate(p){await p.getByLabel('Find date',{exact:true}).fill('2026-11-17');await p.getByRole('button',{name:'Show date',exact:true}).click();await p.getByRole('button',{name:'Day',exact:true}).click();await editor(p).waitFor()}
   async function connect(p,account='account-a'){
    await p.goto(base+'/calendar/');await p.getByLabel('Test account',{exact:true}).selectOption(account);
    await p.getByLabel('Test token',{exact:true}).fill(credentials[account]);await p.getByRole('button',{name:'Connect computer sync',exact:true}).click();
-   await syncStatus(p).filter({hasText:'Saved notes synced.'}).waitFor();await waitIdle(p);
+   await syncStatus(p).filter({hasText:/Saved notes.*synced\./}).waitFor();await waitIdle(p);
    await p.getByLabel('Automatic sync while this page is open').uncheck();await openDate(p);
   }
   async function save(p,text){
-   await editor(p).fill(text);await p.getByRole('button',{name:'Save note',exact:true}).click();
-   await p.locator('main > [role=status]').filter({hasText:'Saved on this device.'}).waitFor();
+   await editor(p).fill(text);await p.getByRole('button',{name:'Save',exact:true}).click();
+   await p.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor();
   }
   async function sync(p){
    await waitIdle(p);const response=p.waitForResponse(r=>r.url().includes('/api/changes?')&&r.status()===200);
    await syncButton(p).click();await response;await waitIdle(p);
-   assert.match(await syncStatus(p).textContent(),/Saved notes synced/);
+   assert.match(await syncStatus(p).textContent(),/Saved notes.*synced/);
   }
   await connect(A);await connect(B);console.log('Connected both Calendar clients');
   await save(A,'Computer calendar edit');await sync(A);await sync(B);assert.equal(await editor(B).inputValue(),'Computer calendar edit');
@@ -49,9 +49,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await ca.setOffline(false);await sync(A);await sync(B);assert.equal(await editor(B).inputValue(),'Offline later acceptance');
   await editor(B).fill('Keep this unsaved draft');await save(A,'Remote while phone drafts');await sync(A);await sync(B);
   assert.equal(await editor(B).inputValue(),'Keep this unsaved draft');
-  await save(B,'Explicitly saved draft');await sync(B);await sync(A);
-  A.once('dialog',d=>d.accept());await A.getByRole('button',{name:'Delete note',exact:true}).click();
-  await A.locator('main > [role=status]').filter({hasText:'Deleted on this device.'}).waitFor();await sync(A);await sync(B);assert.equal(await editor(B).inputValue(),'');
+  await save(B,'Explicitly saved draft');await sync(B);await sync(A);await editor(A).fill('');await A.getByRole('button',{name:'Save',exact:true}).click();
+  await A.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor();await sync(A);await sync(B);assert.equal(await editor(B).inputValue(),'');
   console.log('Offline, draft and deletion checks passed');let dropped=false;
   await A.route('**/api/operations',async route=>{const result=await route.fetch();assert.equal(result.status(),200);dropped=true;await route.abort('failed')});
   await save(A,'Accepted but acknowledgement lost');await syncButton(A).click();
@@ -96,10 +95,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   assert.equal(pausedRequests,0);
   await A.getByRole('button',{name:'Settings',exact:true}).click();
   await A.locator('input[value=computer]').click();
-  await syncStatus(A).filter({hasText:'Saved notes synced.'}).waitFor();await waitIdle(A);
+  await syncStatus(A).filter({hasText:/Saved notes.*synced\./}).waitFor();await waitIdle(A);
   await A.getByRole('button',{name:'Back to calendar',exact:true}).click();
   await sync(B);assert.equal(await editor(B).inputValue(),'Paused offline edit');
-  await A.reload();await syncStatus(A).filter({hasText:'Saved notes synced.'}).waitFor();await waitIdle(A);
+  await A.reload();await syncStatus(A).filter({hasText:/Saved notes.*synced\./}).waitFor();await waitIdle(A);
   await A.getByLabel('Automatic sync while this page is open').uncheck();await openDate(A);
   assert.equal(await editor(A).inputValue(),'Paused offline edit');
   console.log('Storage selection pause, reload, draft retention and resume passed');
@@ -129,7 +128,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await A.getByLabel('Reconnect test token',{exact:true}).fill(credentials['account-a']);
   await A.getByRole('button',{name:'Reconnect same account',exact:true}).click();
   await reconnectForm.waitFor({state:'detached'});
-  await syncStatus(A).filter({hasText:'Saved notes synced.'}).waitFor();await waitIdle(A);
+  await syncStatus(A).filter({hasText:/Saved notes.*synced\./}).waitFor();await waitIdle(A);
   assert.equal(await editor(A).inputValue(),'Draft preserved through reconnect');
   await sync(B);assert.equal(await editor(B).inputValue(),'Queued before sign-in expired');
   await A.getByLabel('Automatic sync while this page is open').uncheck();
@@ -148,7 +147,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await A.getByRole('button',{name:'Reconnect same account',exact:true}).click();await reconnectForm.waitFor({state:'detached'});
   await syncStatus(A).filter({hasText:'Computer sync remains paused'}).waitFor();assert.equal(await syncButton(A).isDisabled(),true);
   await sync(B);assert.equal(await editor(B).inputValue(),'Draft preserved through reconnect');
-  await A.locator('input[value=computer]').click();await syncStatus(A).filter({hasText:'Saved notes synced.'}).waitFor();
+  await A.locator('input[value=computer]').click();await syncStatus(A).filter({hasText:/Saved notes.*synced\./}).waitFor();
   await sync(B);assert.equal(await editor(B).inputValue(),'Must not cross accounts');
   await sync(C);assert.equal(await editor(C).inputValue(),'');
   const names=await B.evaluate(async()=>(await indexedDB.databases()).map(db=>db.name));

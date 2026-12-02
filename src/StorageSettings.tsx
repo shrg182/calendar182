@@ -12,11 +12,16 @@ export function StorageSettings(){
     <p>Active storage: <strong>{enabled?'This device + your computer (test)':'This device'}</strong>. No cloud account is connected.</p>
     <fieldset aria-describedby="storage-availability">
       <legend>Where to keep your notes</legend>
-      {storageOptions.map(option=><label className="storage-option" key={option.id}>
+      {storageOptions.filter(option=>option.id==='local'||option.id==='computer'||option.available).map(option=><label className="storage-option" key={option.id}>
         <input type="radio" name="storage-provider" value={option.id} checked={enabled?option.id==='computer':option.id==='local'} disabled={control?.busy||!(option.available||(computer&&option.id==='computer'))} onChange={()=>{if(control)void control.select(option.id==='computer')}}/>
         <span><strong>{option.name}</strong><span>{option.purpose}</span><small>{computer&&option.id==='computer'?(enabled?'Connected in this isolated test build':'Paused — select to resume computer sync'):computer&&option.id==='local'?(enabled?'Local copies retained':'Active'):option.status}</small></span>
       </label>)}
     </fieldset>
+    <details className="cloud-storage-options">
+      <summary>Cloud services · planned ({storageOptions.filter(option=>option.id!=='local'&&option.id!=='computer'&&!option.available).length})</summary>
+      <p>Connections and safe switching are not available yet.</p>
+      <ul>{storageOptions.filter(option=>option.id!=='local'&&option.id!=='computer'&&!option.available).map(option=><li key={option.id}>{option.name}</li>)}</ul>
+    </details>
     <p id="storage-availability">Cloud options will become selectable when their connections and safe data transfer are ready. {computer?'This selection applies to all Calendar tabs for this account in this browser. This device pauses new sync requests; a request already sent may finish. Your computer resumes pending saved edits. Both choices retain local notes, history, drafts and existing computer copies. Your usual Calendar notes remain separate.':'The computer sync experiment is separate from this Calendar.'}</p>
     <p>You can export and import backups below to move saved notes between browsers now.</p>
     {control&&<BackupStatus account={control.account}/>}

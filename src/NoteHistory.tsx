@@ -21,7 +21,7 @@ export function NoteHistory({date,revision,disabled,dirty,onRestore}:{date:strin
   return <details className="history" onToggle={event=>setExpanded(event.currentTarget.open)}><summary>Note history</summary>
     {loading?<p>Loading previous versions…</p>:error?<p role="alert">{error}</p>:!versions.length?<p>No previous saved versions for this date.</p>:<>
       <label htmlFor="note-version">Previous saved version</label><select id="note-version" value={choice} disabled={disabled} onChange={event=>setChoice(event.target.value)}>{versions.map((note,index)=><option key={note.operationId} value={note.operationId}>{index+1}. {new Date(note.updatedAt).toLocaleString()} — {note.text.slice(0,40)}</option>)}</select>
-      {selected && <><pre>{selected.text}</pre><button disabled={disabled} onClick={()=>{if(!dirty||window.confirm('Replace your unsaved draft with this saved version?')){onRestore(selected.text);document.getElementById('daily-note')?.focus()}}}>Use this version</button><p className="hint">Copies the text into your draft. Choose Save note to keep it.</p></>}
+      {selected && <><pre>{selected.text}</pre><button disabled={disabled} onClick={()=>{if(!dirty||window.confirm('Replace your unsaved draft with this saved version?')){onRestore(selected.text);document.getElementById('daily-note')?.focus()}}}>Use this version</button><p className="hint">Copies the text into your draft. Choose Save to keep it.</p></>}
     </>}
   </details>
 }

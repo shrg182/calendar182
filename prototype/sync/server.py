@@ -176,10 +176,13 @@ class LoginLimiter:
 
 class SyncServer(ThreadingHTTPServer):
     backup_runner = None
+    portable_exports = None
 
     def server_close(self):
         if self.backup_runner:
             self.backup_runner.close()
+        if self.portable_exports:
+            self.portable_exports.close()
         super().server_close()
 
 
@@ -274,6 +277,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, {'account': account, 'epoch': self.server.store.epoch})
             elif path.path == '/api/shensha':
                 self.send(200, {'epoch': self.server.store.epoch, **self.server.store.shensha(account)})
+            elif path.path == '/api/portable-exports':
+                self.send(200, self.server.portable_exports.status(account))
             elif path.path == '/api/backup-status':
                 runner = self.server.backup_runner
                 status = runner.health() if runner else {
@@ -292,6 +297,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(404, {'error': 'Not found'})
         except ValueError:
             self.send(400, {'error': 'Invalid cursor, date or pagination'})
+        except (OSError, sqlite3.Error):
+            self.send(503, {'error': 'Storage unavailable; retry later'})
 
     def do_POST(self):
         if not self.guard(write=True):
@@ -327,6 +334,15 @@ class Handler(BaseHTTPRequestHandler):
             account = self.account()
             if not account:
                 self.send(401, {'error': 'Test sign-in required'})
+            elif path == '/api/portable-exports':
+                if body.get('epoch') != self.server.store.epoch:
+                    self.send(409, {'error': 'Service identity changed'})
+                elif body.get('action') == 'export':
+                    self.send(200, self.server.portable_exports.export_now(account))
+                elif body.get('action') == 'configure':
+                    self.send(200, self.server.portable_exports.configure(account, body.get('enabled'), body.get('frequency'), body.get('zone')))
+                else:
+                    raise ValueError('Invalid export action')
             elif path == '/api/shensha':
                 if body.get('epoch') != self.server.store.epoch:
                     self.send(409, {'error': 'Service identity changed'})
@@ -341,7 +357,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(404, {'error': 'Not found'})
         except (ValueError, UnicodeError, TypeError):
             self.send(400, {'error': 'Invalid operation or JSON'})
-        except sqlite3.Error:
+        except (sqlite3.Error, OSError):
             self.send(503, {'error': 'Storage unavailable; retry with the same operation ID'})
 
 
@@ -379,6 +395,9 @@ def make_server(host, port, data, allowed_hosts=(), calendar_dist=None, certfile
     server.calendar_dist = Path(calendar_dist).resolve() if calendar_dist else None
     server.daemon_threads = True
     server.managed_startup = os.environ.get('CALENDAR182_LAUNCH_AGENT') == '1'
+    from portable_exports import PortableExports
+    server.portable_exports = PortableExports(data / 'sync.sqlite3', backup_copy_root, server.credentials.keys())
+    server.portable_exports.start()
     if backup_interval:
         server.backup_runner = BackupRunner(data / 'sync.sqlite3', data / 'backups', backup_interval, backup_keep, backup_copy_root)
         server.backup_runner.start()

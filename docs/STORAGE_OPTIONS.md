@@ -1,12 +1,16 @@
 # User-selectable storage
 
-Status: initial interface and Settings availability panel; cloud connections and migration are not implemented. External provider selection is deferred. Free services only; never automatically enable paid services.
+Status: initial interface and Settings availability panel; cloud connections and migration are not implemented. November 27 owner requirement: let users choose an international or Chinese cloud storage service and switch whenever they wish. This supersedes earlier proposals to avoid a provider chooser or defer all drive adapters. Free services only; never automatically enable paid services.
 
 Local IndexedDB remains the working store on every device. `src/storage.ts` exposes a common NoteStore interface used by note loading, saves, backup, import and history. The existing database name, records, history and durable outbox are preserved.
 
-Settings lists This device (active), Your computer (separate prototype), OneDrive, Google Drive and Dropbox (unavailable). Only implemented options are enabled. This list is a product roadmap, not a claim of provider support. No account connection, remote request or migration occurs. Cloud storage and a hosted sync database are separate roles; choosing a drive must not silently enable another backend.
+Settings lists This device, Your computer, OneDrive, Google Drive, Dropbox, Baidu Netdisk (百度网盘), Quark Drive (夸克网盘) and Aliyun Drive (阿里云盘). Cloud entries remain unavailable until implemented and verified. Listing a service does not establish API eligibility, free integration or mainland reachability. No account connection, remote request or migration occurs. Cloud storage and a hosted sync database are separate roles; choosing a drive must not silently enable another backend.
+
+The intended flow is Connect → review destination account/data → Switch → verify transfer → activate. Users can request a switch at any time; activation waits for a safe transfer. Preserve saved Shensha settings as well as notes, retained history and deletions. Preserve unsaved drafts locally and explain how to save them before transfer. If the destination is unavailable, leave the current provider active and offer retry/cancel. Other devices must explicitly join the verified destination rather than continuing to write to different providers as though they share one canonical service. Define provider generation/identity checks before shipping migration. Disconnect and remote deletion remain separate actions.
 
 ## Required switching behavior
+
+November 27 compactness update: include China Mobile Cloud Drive (中国移动云盘), identified by its [official product introduction](https://yun.139.com/intro/). Unimplemented cloud choices appear in one collapsed list with a shared availability message, rather than repeated disabled radio rows and descriptions. Keep one local store and shared backup/sync/migration logic; future provider adapters should handle only provider-specific authorization and remote operations and load when needed. This is an architecture requirement, not implemented cloud connectivity or a verified provider API contract.
 
 The user must be able to connect, select, switch and disconnect supported providers without losing local notes. Do not ship an activation control before these requirements are implemented:
 
@@ -20,6 +24,10 @@ The user must be able to connect, select, switch and disconnect supported provid
 Each provider needs separate authentication, API and real-device acceptance tests. Direct personal-drive synchronization must demonstrate competing-write ordering and retry safety before being offered as equivalent to the tested computer service. Do not synchronize a single shared SQLite file through a drive client.
 
 ## Next implementation
+
+WebDAV follow-up: added Nutstore and Other WebDAV server to the collapsed planned list, with Nextcloud covered by the generic option. The isolated [WebDAV probe](../prototype/webdav/README.md) found Nutstore rejecting the public Calendar origin's unauthenticated preflight with HTTP 401 and no CORS permission. Direct browser integration remains unavailable; authenticated sync and switching are not implemented. A verified CORS-enabled endpoint or reviewed backend relay is required.
+
+Current November 27 follow-up: [cloud connector review](CLOUD_CONNECTOR_REVIEW.md) records official evidence and access prerequisites for all seven cloud services. China Mobile is first for contract verification; Baidu is a domestic fallback evaluation. Keep cloud controls unavailable until authenticated integration and safe switching are demonstrated.
 
 Integrate the existing computer service into a separate Calendar staging build first, or implement one cloud connector after the user selects a provider. The current application cannot yet switch providers. Portable JSON export/import remains available for manually moving saved notes between browsers.
 

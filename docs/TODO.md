@@ -1,19 +1,50 @@
 # Calendar182 todo list
 
+## Mainland China testing and hosting
+
+December 2 owner decision: postpone storage/cloud service testing in China, including the Nutstore follow-up. Preserve prototypes; do not resume provider tests or connections without a new instruction. Current computer sync/backups remain in use.
+
+Read-only relay checkpoint: `prototype/webdav/relay.py` provides a loopback-only Nutstore connection page, fixed HTTPS destination, Depth-0 PROPFIND, strict origin/host guards, no credential persistence and no cloud writes. Eleven Python checks passed and Chrome displayed the empty Ready form. Owner credential entry/read-only acceptance remains pending; no actual cloud account is connected.
+
+WebDAV transport checkpoint: isolated dependency-free GET/conditional-PUT module and synthetic tests added under `prototype/webdav/`; not imported by Calendar. Live endpoint/relay, authenticated provider behavior, durable sync ordering and migration remain outstanding.
+
+WebDAV follow-up: compact planned list includes Nutstore and Other WebDAV server (Nextcloud). Isolated preflight probe and four harness tests implemented; Nutstore returned HTTP 401 for both browser preflights. Next integration gate is a verified CORS-enabled endpoint or reviewed backend relay with a free hosting path. No cloud connection, personal-data transfer or deployment occurred. See [WebDAV feasibility](../prototype/webdav/README.md).
+
+November 27 owner update: provide a user-selectable list of international and Chinese cloud storage services and allow later switching. This supersedes the earlier no-provider-chooser/deferred-drive-adapter direction below. The Settings roadmap now includes OneDrive, Google Drive, Dropbox, Baidu Netdisk, Quark Drive and Aliyun Drive. Actual connections and safe migration remain pending; see [storage requirements](STORAGE_OPTIONS.md).
+
+- [ ] Evaluate official API/OAuth access, app review, free limits and actual regional reachability for each listed service; do not equate a listed option with an available connector.
+  Initial public-source review completed in [cloud connector review](CLOUD_CONNECTOR_REVIEW.md). Official domestic app access and authenticated tests remain pending; China Mobile's usable independent-app contract was not verified.
+- [ ] Implement verified provider connection and switching for notes, saved settings, history and deletions, with resumable transfer, destination review, retained source copies and multi-device coordination. Preserve local drafts and pending edits on cancellation/failure.
+
+Next-path review: [mainland hosting evaluation](MAINLAND_HOSTING_EVALUATION.md) compares Tencent/Alibaba Linux hosting with reusing an existing server, identifies production authentication/proxy gaps, and defines staged acceptance. Existing free-only budget remains active; no qualifying permanent free mainland host is verified and no resource has been provisioned.
+
+November 27 follow-up: owner reports the SQLite Cloud test connection in China failed. Hold further token creation and integration for this candidate; provider selection remains open. Endpoint, network, error and failure stage are not yet recorded, so the cause is undiagnosed. See [SQLite Cloud evaluation](../prototype/sqlitecloud/README.md). One accepted primary sync provider is sufficient; retain portable exports and independent recovery copies. Baidu Netdisk/Quark Drive integrations remain deferred.
+
+Evaluation progress: supplied Weblite gateway returned HTTP 200 on three direct HTTPS probes (median 95 ms) outside mainland China. Revised probe and disposable two-user SQL fixture passed four local harness checks. Administrative synthetic-note persistence and RLS policy deployment were verified in the dashboard. User-token isolation, Calendar integration and recovery remain unverified; mainland connectivity failed in the owner's test. Outside-China success does not satisfy this gate.
+
+Added: 2026-11-27. Status: requirement recorded; provider selection and implementation pending.
+
+- [ ] Support multiple users without making Supabase mandatory. Evaluate a China-based hosting and storage option so users in mainland China can test Calendar182.
+- [ ] Select one initial deployment path covering the frontend, authenticated sync API, persistent notes/settings, and backups. Object storage alone does not provide account authentication or the existing sync protocol. Do not build a provider chooser before one path works.
+- [ ] Compare current official provider documentation, regional availability, costs, deployment requirements, and compatibility with the current backend before selecting a provider. Confirm the intended test-user scope and data location before provisioning or moving personal data.
+- [ ] Verify actual mainland-China device access to the app, login/recovery, and every required asset/API dependency. Test separate user accounts, two-device sync, offline edits/retries, settings, and isolated backup restore. Do not infer reachability from tests outside mainland China.
+
+This request establishes a China-accessible testing requirement, not a selected provider or a completed deployment. Preserve the existing service and data while evaluating the new path.
+
 ## Scheduled data exports
 
-Added: 2026-11-23. Status: deferred until after calendar publication; not implemented.
+Added: 2026-11-23. Updated December 2: implemented and activated for computer account-a; monthly, America/Detroit, first due January 1, 2027. Selected iCloud Drive destination; keep all portable archives. See [portable exports](PORTABLE_EXPORTS.md) for verified scope and limits. Public reminder/download source is implemented but not deployed to Pages.
 
-- [ ] Add an optional automatic export schedule: monthly, quarterly, or yearly, with an on/off control in Settings → Data & synchronization.
-- [ ] Recommend monthly as the starting choice. Run after the calendar period ends, using a saved schedule time zone. Show the next due date and last successful export.
-- [ ] Export a complete cumulative archive of saved notes and retained history each time, rather than only notes dated within the last period. Include saved Shensha settings in a versioned bundle with a supported import path. Exclude credentials and unsaved drafts; identify the account, included data, and any known sync limitations.
-- [ ] Let the owner select a private destination folder and retention policy. Keep monthly, quarterly, and yearly archives separately from short-term hourly snapshots. Never overwrite the last good export or prune older exports until the new file is validated successfully.
-- [ ] Run unattended exports in the computer-hosted service while it is running. After sleep or downtime, create one catch-up export of the current state and record the actual capture time; do not claim to reconstruct missed period-end snapshots. Prevent duplicate exports across workers and retries.
-- [ ] For the local-only browser build, offer an export-due reminder and manual download when the app is opened. Do not promise unattended downloads while the browser is closed. Explain that server exports omit device-only and not-yet-synchronized edits.
-- [ ] Validate each export, use an atomic write, and show failures with a retry option. Provide Export now using the same format. Explain that files contain readable personal data and that a local cloud-folder write does not prove remote upload.
-- [ ] Verify month/quarter/year boundaries, leap years, time-zone changes, restart catch-up, duplicate prevention, unavailable destinations, safe retention, account isolation, and import/restore into a separate test workspace.
+- [x] Add an optional automatic export schedule: monthly, quarterly, or yearly, with an on/off control in Settings → Data & synchronization.
+- [x] Recommend monthly as the starting choice. Run after the calendar period ends, using a saved schedule time zone. Show the next due date and last successful export.
+- [x] Export a complete cumulative archive of saved notes and retained history each time, rather than only notes dated within the last period. Include saved Shensha settings in a versioned bundle with a supported import path. Exclude credentials and unsaved drafts; identify the account, included data, and any known sync limitations.
+- [x] Use the owner-selected private destination folder and retention policy (existing iCloud Drive; keep all archives). Keep monthly, quarterly, and yearly archives separately from short-term hourly snapshots. Never overwrite the last good export or prune older exports until the new file is validated successfully.
+- [x] Run unattended exports in the computer-hosted service while it is running. After sleep or downtime, create one catch-up export of the current state and record the actual capture time; do not claim to reconstruct missed period-end snapshots. Prevent duplicate exports across workers and retries.
+- [x] For the local-only browser build, offer an export-due reminder and manual download when the app is opened. Do not promise unattended downloads while the browser is closed. Explain that server exports omit device-only and not-yet-synchronized edits.
+- [x] Validate each export, use an atomic write, and show failures with a retry option. Provide Export now using the same format. Explain that files contain readable personal data and that a local cloud-folder write does not prove remote upload.
+- [x] Verify month/quarter/year boundaries, leap years, time-zone changes, restart catch-up, duplicate prevention, unavailable destinations, safe retention, account isolation, and import/restore into a separate test workspace.
 
-Existing hourly SQLite snapshots and selected-folder copies protect the computer service; see [backup and recovery](BACKUP_RECOVERY.md) and [destination copies](BACKUP_COPIES.md). This proposal adds longer-term portable exports and user-facing schedule controls. It does not change the running backup configuration.
+Existing hourly SQLite snapshots and selected-folder copies protect the computer service; see [backup and recovery](BACKUP_RECOVERY.md) and [destination copies](BACKUP_COPIES.md). Portable JSON exports now provide longer-term archives and user-facing schedule controls. Hourly SQLite backup/copy configuration is unchanged. Portable retention is keep-all, per owner choice; deletion/pruning choices are not implemented. Future unattended execution and physical-device UI acceptance remain to be observed.
 
 ## Automatic four pillars and Shensha
 

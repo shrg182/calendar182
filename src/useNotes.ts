@@ -1,13 +1,14 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {noteStore} from './storage'
 import type {ImportData,Note} from './notes'
-const {readNotes,saveNote,exportBackup,importNotes}=noteStore
+const {readNotes,saveNotes,exportBackup,importNotes}=noteStore
 export function useNotes(){
   const [notes,setNotes]=useState<Record<string,Note>>({})
   const [drafts,setDrafts]=useState<Record<string,string>>({})
   const [ready,setReady]=useState(false),[busy,setBusy]=useState(false)
   const [status,setStatus]=useState('Loading notes…')
   const [peerChanged,setPeerChanged]=useState(false)
+  const saving=useRef(false)
   useEffect(()=>{
     let active=true
     const refresh=()=>readNotes().then(rows=>{if(active){setNotes(Object.fromEntries(rows.map(note=>[note.date,note])));setReady(true);setStatus(previous=>previous==='Loading notes…'?'':previous)}}).catch(()=>{if(active)setStatus('Notes could not be opened. Reload to retry.')})
@@ -23,19 +24,20 @@ export function useNotes(){
     return ()=>window.removeEventListener('beforeunload',protect)
   },[dirty,busy])
   function edit(key:string,text:string){setDrafts(previous=>({...previous,[key]:text}));setStatus('Unsaved changes');setPeerChanged(false)}
-  async function save(key:string,deleted=false){
-    if(busy||!ready)return
-    const text=drafts[key]??(notes[key]?.deleted?'':notes[key]?.text||'')
+  async function save(){
+    if(busy||!ready||saving.current)return
+    const updates=Object.fromEntries(Object.entries(drafts).filter(([key,text])=>text!==(notes[key]?.deleted?'':notes[key]?.text||'')))
+    saving.current=true
     setBusy(true);setStatus('Saving…')
     try{
-      const note=await saveNote(key,text,deleted)
-      setNotes(previous=>({...previous,[key]:note}))
-      setDrafts(previous=>{const next={...previous};if(deleted||next[key]===text)delete next[key];return next})
-      setStatus(deleted?'Deleted on this device. Previous versions are retained for backup export.':'Saved on this device.')
+      const saved=await saveNotes(updates)
+      setNotes(previous=>({...previous,...Object.fromEntries(saved.map(note=>[note.date,note]))}))
+      setDrafts(previous=>{const next={...previous};for(const [key,text] of Object.entries(updates))if(next[key]===text)delete next[key];return next})
+      setStatus(saved.length?`${saved.length} ${saved.length===1?'note':'notes'} saved on this device.`:'No unsaved note changes.')
       setPeerChanged(false)
-      window.dispatchEvent(new Event('calendar-note-saved'))
-    }catch{setStatus('Could not save. Your draft is still available; copy it before closing.')}
-    finally{setBusy(false)}
+      if(saved.length)window.dispatchEvent(new Event('calendar-note-saved'))
+    }catch{setStatus('Could not save. All your drafts are still available; retry or copy them before closing.')}
+    finally{saving.current=false;setBusy(false)}
   }
   async function backup(){
     if(busy||!ready)return

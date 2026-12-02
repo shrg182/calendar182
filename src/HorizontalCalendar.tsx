@@ -4,7 +4,9 @@ import {dateKey,dateLabels} from './calendar'
 import {shiftView} from './calendarNavigation'
 import {contextForDate,evaluate,items,effectFor} from './shensha'
 import type {ShenshaSettings} from './shensha'
-const full=new Intl.DateTimeFormat('en-US',{dateStyle:'full'})
+const full=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})
+const compact=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'})
+const range=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'})
 const short=new Intl.DateTimeFormat('en-US',{weekday:'short'})
 const min=new Date(1901,0,1,12),lastStart=new Date(2100,11,25,12)
 function startFor(d:Date){const start=shiftView(d,'day',-d.getDay());return start>lastStart?lastStart:start}
@@ -21,7 +23,7 @@ export function HorizontalCalendar({view,date,selected,today,settings,note,onDat
  function up(e:PointerEvent){const p=pointer.current;pointer.current=null;if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){ignoreClick.current=true;move(dx<0?1:-1)}}
  function wheel(e:WheelEvent){if(interactive(e.target)||Math.abs(e.deltaX)<25||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const now=Date.now();if(now-wheelTime.current>450){wheelTime.current=now;move(e.deltaX>0?1:-1)}}
  return <div className={`horizontal-calendar horizontal-${view}`}>
- <div className="toolbar horizontal-toolbar"><h2 aria-live="polite">{view==='day'?full.format(active):`${dateKey(start)} – ${dateKey(dates[6])}`}</h2><div className="navigation"><button aria-label={`Previous ${view}`} disabled={atStart} onClick={()=>move(-1)}>‹</button><button onClick={()=>{setStart(startFor(today));if(view==='day')onDate(today)}}>Today</button><button aria-label={`Next ${view}`} disabled={atEnd} onClick={()=>move(1)}>›</button></div></div>
+ <div className="toolbar horizontal-toolbar"><h2 aria-live="polite" aria-label={view==='day'?full.format(active):`${dateKey(start)} – ${dateKey(dates[6])}`}><span className="wide-date" aria-hidden="true">{view==='day'?full.format(active):`${dateKey(start)} – ${dateKey(dates[6])}`}</span><span className="compact-date" aria-hidden="true">{view==='day'?compact.format(active):`${range.format(start)} – ${range.format(dates[6])}`}</span></h2><div className="navigation"><button aria-label={`Previous ${view}`} disabled={atStart} onClick={()=>move(-1)}>‹</button><button onClick={()=>{setStart(startFor(today));if(view==='day')onDate(today)}}>Today</button><button aria-label={`Next ${view}`} disabled={atEnd} onClick={()=>move(1)}>›</button></div></div>
 
  <div className="horizontal-swipe" role="region" aria-label={`Swipe ${view} calendar`} tabIndex={0} onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{pointer.current=null}} onWheel={wheel} onClickCapture={e=>{if(ignoreClick.current){ignoreClick.current=false;e.preventDefault();e.stopPropagation()}}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}}>
  {view==='week'&&<div className="rolling-week">{dates.map(d=><article key={dateKey(d)} className={`week-column ${dateKey(d)===dateKey(active)?'chosen':''}`} data-date={dateKey(d)}><button aria-label={`Select ${dateKey(d)}`} aria-pressed={dateKey(d)===dateKey(active)} aria-current={dateKey(d)===dateKey(today)?'date':undefined} onClick={()=>onDate(d)}><small>{short.format(d)}</small><strong>{d.getMonth()+1}/{d.getDate()}</strong><small className="week-lunar">{dateLabels(d).compact}</small></button><div className="week-preview">{note(d)&&<p className="week-note">{note(d)}</p>}<MatchPreview date={d} settings={settings}/></div></article>)}</div>}

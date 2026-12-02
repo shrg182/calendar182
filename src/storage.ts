@@ -1,16 +1,17 @@
-import {readNotes,saveNote,exportBackup,importNotes,readNoteHistory,subscribeNoteChanges} from './notes.ts'
+import {readNotes,saveNote,saveNotes,exportBackup,importNotes,readNoteHistory,subscribeNoteChanges} from './notes.ts'
 
 /** Local persistence remains independent of optional cloud sync/backup providers. */
 export interface NoteStore {
   readNotes: typeof readNotes
   saveNote: typeof saveNote
+  saveNotes: typeof saveNotes
   exportBackup: typeof exportBackup
   importNotes: typeof importNotes
   readNoteHistory: typeof readNoteHistory
   subscribe: typeof subscribeNoteChanges
 }
 
-export const noteStore: NoteStore = {readNotes,saveNote,exportBackup,importNotes,readNoteHistory,subscribe:subscribeNoteChanges}
+export const noteStore: NoteStore = {readNotes,saveNote,saveNotes,exportBackup,importNotes,readNoteHistory,subscribe:subscribeNoteChanges}
 
 export interface StorageOption {
   id: string
@@ -27,6 +28,12 @@ export const storageOptions: readonly StorageOption[] = [
   {id:'onedrive',name:'OneDrive',purpose:'Use your Microsoft cloud storage account.',available:false,status:'Integration not available yet'},
   {id:'google-drive',name:'Google Drive',purpose:'Use your Google cloud storage account.',available:false,status:'Integration not available yet'},
   {id:'dropbox',name:'Dropbox',purpose:'Use your Dropbox cloud storage account.',available:false,status:'Integration not available yet'},
+  {id:'baidu-netdisk',name:'Baidu Netdisk · 百度网盘',purpose:'Use your Baidu Netdisk account.',available:false,status:'Integration not available yet'},
+  {id:'quark-drive',name:'Quark Drive · 夸克网盘',purpose:'Use your Quark Drive account.',available:false,status:'Integration not available yet'},
+  {id:'aliyun-drive',name:'Aliyun Drive · 阿里云盘',purpose:'Use your Aliyun Drive account.',available:false,status:'Integration not available yet'},
+  {id:'china-mobile-drive',name:'China Mobile Cloud Drive · 中国移动云盘',purpose:'Use your China Mobile Cloud Drive account.',available:false,status:'Integration not available yet'},
+  {id:'nutstore',name:'Nutstore · 坚果云',purpose:'Use your Nutstore account through WebDAV.',available:false,status:'Integration not available yet'},
+  {id:'webdav',name:'Other WebDAV server',purpose:'Use a compatible WebDAV service, including Nextcloud.',available:false,status:'Integration not available yet'},
 ]
 
 export function getAvailableStorageOption(id:string):StorageOption {

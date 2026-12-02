@@ -61,6 +61,35 @@ export async function saveNote(date:string,text:string,deleted=false):Promise<No
     tx.onabort=()=>reject(tx.error||new Error('Could not save. Your draft is still available.'))
   })
 }
+/** Commit all changed dates together, including deletion/history/outbox entries. */
+export async function saveNotes(updates:Record<string,string>):Promise<Note[]>{
+  const entries=Object.entries(updates)
+  for(const [date,text] of entries){
+    const parsed=new Date(`${date}T12:00:00Z`)
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date||date<'1901-01-01'||date>'2100-12-31')throw new Error('Invalid note date.')
+    if(typeof text!=='string'||text.length>20000)throw new Error('Enter a note of up to 20,000 characters.')
+  }
+  if(!entries.length)return []
+  const db=await open()
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['notes','history','outbox'],'readwrite'),saved:Note[]=[]
+    const notes=tx.objectStore('notes')
+    for(const [date,text] of entries){
+      const request=notes.get(date)
+      request.onsuccess=()=>{
+        const previous=request.result as Note|undefined
+        const deleted=!text.trim()
+        if(deleted?(!previous||previous.deleted):previous&&!previous.deleted&&previous.text===text)return
+        const now=new Date().toISOString()
+        const note:Note={date,text:deleted?'':text,deleted,createdAt:previous?.createdAt||now,updatedAt:now,operationId:makeOperationId()}
+        if(previous)tx.objectStore('history').put(previous)
+        notes.put(note);tx.objectStore('outbox').put(note);saved.push(note)
+      }
+    }
+    tx.oncomplete=()=>{if(saved.length)notifyStorage(databaseName,'saved');resolve(saved)}
+    tx.onabort=()=>reject(tx.error||new Error('Could not save. Your drafts are still available.'))
+  })
+}
 export interface BackupProvenance {
   version:1; storage:'local'|'computer'; account:string|null; serviceEpoch:string|null; cursor:number|null
 }
@@ -87,7 +116,9 @@ function object(value:unknown):Record<string,unknown>{
   return value as Record<string,unknown>
 }
 export function parseBackup(value:unknown):ImportData{
-  const data=object(value),legacy=data.app==='daymark'
+  const envelope=object(value)
+  if(envelope.format==='calendar182-portable'&&envelope.version!==1)throw new Error('Unsupported portable archive version.')
+  const data=object(envelope.format==='calendar182-portable'?envelope.notesBackup:value),legacy=data.app==='daymark'
   if((!legacy && data.app!=='calendar182')||data.version!==1||!Array.isArray(data.notes))throw new Error('Choose a Calendar182 or Daymark version 1 backup.')
   function records(raw:unknown):Note[]{
     if(!Array.isArray(raw)||raw.length>100000)throw new Error('Invalid or oversized backup.')

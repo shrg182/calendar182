@@ -1,7 +1,7 @@
 import {useRef,useState} from 'react'
 import type {useShensha} from './useShensha'
 import {items,originLabels,birthScopes} from './shensha'
-import {createShenshaBackup,parseShenshaBackup,MAX_SHENSHA_BACKUP_BYTES} from './shenshaBackup'
+import {createShenshaBackup,parseShenshaBackup} from './shenshaBackup'
 type Preview=ReturnType<typeof parseShenshaBackup>&{expected:string;current:ReturnType<typeof createShenshaBackup>['settings']}
 export function ShenshaBackupPanel({model}:{model:ReturnType<typeof useShensha>}){
  const [preview,setPreview]=useState<Preview|null>(null),[error,setError]=useState(''),[reading,setReading]=useState(false),[message,setMessage]=useState('')
@@ -11,7 +11,7 @@ export function ShenshaBackupPanel({model}:{model:ReturnType<typeof useShensha>}
   const link=document.createElement('a');link.href=url;link.download=`calendar182-shensha-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);setMessage('Shensha backup download started.')
  }catch(e){setError(e instanceof Error?e.message:'Could not export settings.')}}
  async function choose(file:File|undefined){const request=++sequence.current;setPreview(null);setError('');setMessage('');if(!file)return;setReading(true)
-  try{const current=model.checkedSaved();if(file.size>MAX_SHENSHA_BACKUP_BYTES)throw Error('Choose a Shensha backup smaller than 128 KB.');const parsed=parseShenshaBackup(await file.text());if(request===sequence.current)setPreview({...parsed,current,expected:JSON.stringify(current)})}
+  try{const current=model.checkedSaved();if(file.size>25*1024*1024)throw Error('Choose a backup smaller than 25 MB.');const parsed=parseShenshaBackup(await file.text());if(request===sequence.current)setPreview({...parsed,current,expected:JSON.stringify(current)})}
   catch(e){if(request===sequence.current)setError(e instanceof Error?e.message:'Could not read settings backup.')}
   finally{if(request===sequence.current)setReading(false)}
  }

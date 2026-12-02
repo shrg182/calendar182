@@ -117,3 +117,10 @@ main{padding-top:20px}.settings-title{font-size:28px}.date small{white-space:nor
 @media(max-width:600px){.shensha-sync-controls{flex-basis:100%}.shensha-sync-controls p{flex:1;min-width:140px}}
 
 .note-full-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin:0}.saved-note{margin-top:16px}.horizontal-week .week-matches .summary-badge{padding:3px 2px;font-size:11px}.horizontal-week .week-column>button{min-height:78px}
+
+.navigation{flex-shrink:0;flex-wrap:nowrap}.navigation button{white-space:nowrap}.compact-date{display:none}.note-actions{align-items:center}.note-actions .notebook-status{flex:1;min-width:150px;margin:0}.note-actions button:active{background:#203e32}
+@media(max-width:600px){.wide-date{display:none}.compact-date{display:inline}.horizontal-toolbar{flex-wrap:nowrap!important;gap:6px}.horizontal-toolbar h2{font-size:14px;min-width:0}.horizontal-toolbar .navigation{gap:3px}.horizontal-toolbar .navigation button{padding:0 8px}}
+
+.portable-exports{margin:24px 0;padding-top:18px;border-top:1px solid #dde4d7;overflow-wrap:anywhere}.portable-exports>label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.portable-exports select,.portable-exports input:not([type=checkbox]){font:inherit;min-height:44px;max-width:100%;min-width:0;padding:8px;border:1px solid #c7d2c0;border-radius:8px}
+
+.portable-exports select{height:44px;font-size:16px}.portable-exports>label:has(input[type=checkbox]){min-height:44px}.portable-exports input[type=checkbox]{width:20px;height:20px}

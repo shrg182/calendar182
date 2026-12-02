@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nutstore connection test</title><script src="/relay.js" defer></script></head>
+<body><main>
+<h1>Nutstore · 坚果云</h1>
+<p>Read-only connection test on this Mac. This does not connect Calendar or synchronize notes.</p>
+<p>Your account and app password will pass through this local test service to Nutstore at dav.jianguoyun.com over HTTPS. The service does not save them. Use a separate app password, not your main password.</p>
+<form id="connection" autocomplete="off">
+<p><label>Nutstore account <input id="username" type="email" required maxlength="512" autocomplete="off"></label></p>
+<p><label>App password <input id="password" type="password" required maxlength="1024" autocomplete="off"></label></p>
+<button id="test" type="submit">Test read-only connection</button>
+</form>
+<p id="result" role="status" aria-live="polite">Ready. No connection tested.</p>
+</main></body></html>

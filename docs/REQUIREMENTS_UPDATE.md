@@ -57,6 +57,10 @@ These details make the owner's latest-sync preference operational. They replace 
 
 ## Backend decision gate
 
+Owner update (2026-11-27, later): users must be able to choose international or Chinese cloud storage services and switch later. This supersedes the earlier instruction below to avoid a provider chooser. See `STORAGE_OPTIONS.md` for the service list and safe migration requirements. Connector availability, synchronization semantics and regional access must be verified individually.
+
+Owner update (2026-11-27): multiple-user support must not assume Supabase is required. Include a China-based hosting/storage option so mainland-China users can test the app. Evaluate the complete frontend, authentication, sync, database, and backup path; storage alone is insufficient. Provider choice remains pending, and mainland-China reachability requires actual in-region testing. See `TODO.md` for acceptance work.
+
 Do not build a provider chooser before one path works reliably. Evaluate the smallest deployable service against:
 
 - incremental reads and safe conditional/serialized writes;

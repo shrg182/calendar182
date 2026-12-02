@@ -1,5 +1,7 @@
 # Sync hosting and authentication evaluation
 
+November 27 update: the mainland requirement is now explicit, and the owner reports a failed SQLite Cloud connection in China. See [mainland hosting evaluation](MAINLAND_HOSTING_EVALUATION.md) for the current path and remaining free-budget/resource gates. The older Cloudflare recommendation below is historical and is not evidence of mainland reachability.
+
 Reviewed 2026-11-16. Status: proposal, no provider selected or connected, no paid resource created. The LAN prototype passed owner-reported Xiaomi 13/computer checks; this is not a public production service. Test evidence is in [VALIDATION.md](VALIDATION.md).
 
 ## Recommendation

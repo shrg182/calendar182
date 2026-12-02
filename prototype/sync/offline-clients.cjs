@@ -31,7 +31,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
    await syncStatus(p).filter({hasText:'Saved notes synced.'}).waitFor();await idle(p);await openDate(p);
    await p.getByRole('complementary',{name:'Offline availability'}).getByRole('status').filter({hasText:'Offline app ready.'}).waitFor();
   }
-  async function save(p,text){await editor(p).fill(text);await p.getByRole('button',{name:'Save note',exact:true}).click();await p.locator('main > [role=status]').filter({hasText:'Saved on this device.'}).waitFor()}
+  async function save(p,text){await editor(p).fill(text);await p.getByRole('button',{name:'Save',exact:true}).click();await p.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor()}
   async function manualSync(p){await idle(p);const response=p.waitForResponse(r=>r.url().includes('/api/changes?')&&r.status()===200);await syncButton(p).click();await response;await idle(p)}
   await connect(page);await connect(peer);
   await page.getByLabel('Automatic sync while this page is open').uncheck();

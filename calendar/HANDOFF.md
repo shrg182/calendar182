@@ -1,8 +1,63 @@
 # Calendar182 handoff
 
-Updated: 2026-11-20 (America/Detroit). Resume from the current checkpoint below; older sections retain historical evidence and may describe superseded intermediate states.
+Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below; older sections retain historical evidence and may describe superseded intermediate states.
 
 ## Current stopping point — read first
+
+### Verified repository checkpoint and publication preparation — December 2
+
+Owner authorized proceeding with verification, a Git checkpoint and preparation of the local-only public calendar. All 37 application tests, all 80 service tests under Python 3.12, lint, TypeScript compilation, public and isolated computer builds passed. Chrome/WebKit batch-save and portable-export suites passed; Chrome note persistence, import and history suites passed. Fixed an outdated import test that assumed one tap opened Day and parsed a now-responsive heading; it now selects a fixed date and opens Day explicitly. Updated stale Save/export and local-address instructions.
+
+See docs/PUBLICATION_PREPARATION.md for candidate scope, deployment route and the pending computer/iPad export-panel acceptance. This is preparation, not a Pages publication, a first-release completion claim or an observed future scheduled execution. Do not resume China cloud tests. Existing service/data/export schedules were not changed. Preserve all current source/docs/prototypes in the local checkpoint, excluding ignored credentials, databases and backups. No push is included.
+
+
+### Scheduled portable exports active — December 2
+
+Owner postponed China storage/cloud testing and authorized scheduled portable exports using the existing iCloud Drive destination, keeping all archives. Implemented account-scoped monthly/quarterly/yearly schedules, saved time zones, due/last-success/error status, manual export, cumulative notes/history/deletions and saved/prior Shensha settings. Existing import previews accept the same combined JSON in separate note and settings steps. Public source has opt-in reminders/manual downloads; no Pages deployment.
+
+Activated monthly for established owner account-a, America/Detroit; next due January 1, 2027 at midnight. Account-b stays off. First local iCloud-folder archive verified 49 current records, 113 historical versions and saved settings, then restored into isolated in-memory browser storage with matching content/history/settings. Exports omit drafts/device-only/pending edits; server note timestamps are labeled capture timestamps because the protocol lacks originals. Keep-all retention is separate from existing hourly snapshot/copy retention. See docs/PORTABLE_EXPORTS.md.
+
+37 app tests, seven export-specific Python tests, typecheck/lint, public/computer builds and Chrome/WebKit export browser checks passed. All 80 service tests passed under installed Python 3.12. System Python 3.14 has six existing generated-HTTPS-fixture failures (missing Authority Key Identifier); export tests pass. No live certificates/trust/runtime changes. Both existing LaunchAgents restarted after a verified snapshot and static activation; HTTP LAN and CA-validated HTTPS (Python 3.12) served byte-matching new assets. Live epoch/note/settings/current/session counts and integrity unchanged. Retained old hashed assets and rollback bundle calendar182-before-portable-fr1i32nn in system temporary storage; ignored portable-export-activation.json records exact paths/state. No commit/push requested. No remote iCloud upload or independent-device archive restore claimed. Next: owner saves drafts, refreshes same URL, and checks Scheduled portable exports in Settings. China cloud work remains postponed; automatic pillars/Shensha remain deferred.
+
+### Owner acceptance and cloud follow-up — December 2
+
+Owner confirmed phone checks 1/2/3 worked: refreshed served build, compact date/grouped navigation, and nearby Save feedback. Authorized proceeding with Nutstore read-only connection preparation. Port 8793 had no listener. Six transport tests passed; eight Python checks passed within the sandbox and three socket-based tests were blocked by socket permissions. Escalation to rerun/start the loopback relay was rejected by the user; no test page was started, credentials entered, or authenticated provider access verified. Resume only after the owner starts the documented relay manually or authorizes local service startup. Do not claim cloud connectivity or integration.
+
+### Computer bundle activation — December 2
+
+Owner's phone screenshot still showed the old full date/navigation. Activated the tested compact-date/nearby-feedback computer build into prototype/sync/calendar-dist, preserving old hashed assets and a rollback copy under the system temporary directory (calendar182-before-ui-dec02-bjvv4afq). Verified the screenshot's exact LAN origin returns the new index and byte-identical JavaScript. No service restart, database changes or public Pages deployment. Save any phone drafts before refreshing the same URL; physical-device acceptance remains pending. This activation supersedes the no-activation statement in the earlier implementation checkpoint below.
+
+### Compact dates and nearby Save feedback — December 2
+
+Resumed implementation from the December 1 discussion. Day headings now use abbreviated weekday/month; narrow Day navigation omits the year, while the details heading retains it. Week navigation uses compact month/day ranges on narrow screens, with full dates in the accessible heading name. Navigation arrows and Today stay grouped. Save feedback now appears beside the button, with a live status and described-by relationship: loading, unsaved changes, saving, saved count, no-op and retained-draft failure. Save remains enabled and existing atomic multi-date persistence is unchanged; cloud status stays separate.
+
+34 unit tests, typecheck, lint, public build and diff whitespace checks passed. Chrome and WebKit batch browser checks passed at 320/390/1280 widths, covering grouped navigation, overflow, nearby status, seven-date saving, injected failure, retained drafts, retry, reload, deletion/history and no-op. Browser checks required sandbox escalation. No physical-device or screen-reader acceptance claimed. No deployment, computer bundle activation, service restart, commit or push performed. Existing uncommitted cloud work remains preserved.
+
+### Latest UI discussion — December 1 checkpoint
+
+Owner's November 30 screenshot/request identified long date headings wrapping mobile navigation (sometimes pushing Today onto another line) and insufficient desktop feedback after clicking Save. Suggested shorter dates such as `Sat, Dec 5, 2026`, omitting the year from the navigation heading on narrow screens (`Sat, Dec 5`), and keeping arrows/Today together. Suggested feedback beside Save: Saving…, a saved-note count on this device, No unsaved changes, or a failure message confirming drafts are retained. A pressed-color effect can acknowledge a click but must not substitute for actual save outcome. Keep Save enabled and save all edited dates; cloud sync status stays separate.
+
+These are suggestions, not implemented or tested changes. The next user instruction was to update this handoff, not to implement or publish them. Current feedback remains the existing main status text; do not claim the nearby feedback or compact dates are complete. On resuming implementation, verify 320/390px navigation and desktop/mobile Save success, no-op, failure/retry and accessibility, preserving multi-date atomic save behavior. No app changes, deployment or service restart were performed for this December 1 documentation update.
+
+### Current local access — November 30 repair
+
+Mac LAN IP changed from `.58` to `.53`, then `192.168.68.52`. HTTP LaunchAgent now accepts `.52` and `imac-24.local`, retaining `.53`. Verified HTTP 200 for `http://localhost:8791/calendar/`, `http://imac-24.local:8791/calendar/` and the `.52` URL. Prefer localhost on the Mac and the local hostname on the home network where mDNS works. A verified snapshot preceded the HTTP-only restart; database identity/counts/integrity were unchanged. HTTPS/certificates and router DHCP settings were not changed. Hostnames/IPs are distinct browser origins: retain old tabs/storage and pending notes; sign-in/local edits do not automatically move. Installed/prepared HTTP definitions include extra allow-host entries, so reconcile them before using the older single-IP service-manager install workflow. See docs/STARTUP_AND_HEALTH.md.
+
+### Cloud storage work — current limits
+
+Owner requires a compact user-selectable international/Chinese service list and safe switching; this supersedes older no-provider-chooser proposals. Local source lists OneDrive, Google Drive, Dropbox, Baidu Netdisk, Quark Drive, Aliyun Drive, China Mobile Cloud Drive, Nutstore and Other WebDAV server (including Nextcloud), with unavailable services collapsed under one planned-services list. None is a functioning cloud connector or migration flow. Keep the free-only budget and preserve existing service/backups.
+
+SQLite Cloud is on hold after the owner's failed China connection test; foreign-IP blocking is suspected, not diagnosed. Synthetic administrative persistence and RLS policy deployment were verified, but no temporary user tokens or isolation acceptance were completed. China Mobile's official documentation was subsequently found: enterprise verification, signing, app approval and allowlists are prerequisites. See docs/CLOUD_CONNECTOR_REVIEW.md and docs/MAINLAND_HOSTING_EVALUATION.md; distinguish earlier documentation gaps from later findings.
+
+Nutstore returned HTTP 401 without CORS permission for both credential-free browser preflights. Isolated prototype/webdav contains a reusable probe, conditional-write transport and a loopback-only read-only Nutstore relay. Four probe plus seven relay Python tests and six transport tests passed. The relay page was opened at `http://127.0.0.1:8793/`, but no credentials were entered and no authenticated connection passed. Its current process state has not been rechecked; do not assume it survives restart. Owner must enter a separate app password privately in that page for acceptance; never request credentials in chat. No cloud writes, live Calendar integration, hosted relay or provider switching are implemented.
+
+All recent source/docs/tests and cloud prototypes remain uncommitted in the working tree. Preserve them when checkpointing; do not accidentally publish incomplete cloud work or include ignored credentials, personal notes, databases or backups. No Git commit/push is requested by this handoff update. Scheduled portable exports and automatic pillars/Shensha remain deferred.
+
+### Save all edited dates — November 30
+
+Owner requested one always-enabled Save button for edits across dates, removing the visible Daily note editor label and Delete note button. Save now snapshots all changed drafts and commits notes, retained history and outbox operations in one IndexedDB transaction. Empty/whitespace drafts delete existing notes; untouched empty dates and unchanged notes do not create operations. Storage failure rolls back the whole batch and retains all drafts. Save remains enabled, with guarded duplicate clicks while busy/loading; textarea retains its accessible Daily note name. Unsaved drafts remain tab-local and must be saved before reload/close. Local success reports the number of notes; cloud sync remains separate.
+
+34 unit tests, typecheck/lint, public/computer builds passed. Chrome and WebKit seven-date browser tests passed navigation, settings detour, injected save failure, retry, reload, deletion/history and mobile width. Note/history regressions passed. Updated outdated computer browser helper status/Day entry; full isolated two-client sync regression passed, including offline, lost acknowledgements, drafts, deletion, account isolation and reconnect. Computer static build is updated in the existing served directory; no service restart, backend/storage migration or public GitHub Pages deployment. Earlier cloud provider work remains uncommitted and separate. Users should save existing drafts before refreshing; no physical-device acceptance claimed.
 
 ### Public release correction (November 21)
 

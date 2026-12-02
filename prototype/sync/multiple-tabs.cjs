@@ -29,7 +29,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
     if(login){await p.getByLabel('Test account',{exact:true}).selectOption(account);await p.getByLabel('Test token',{exact:true}).fill(credentials[account]);await p.getByRole('button',{name:'Connect computer sync',exact:true}).click()}
     await p.getByRole('region',{name:'Month calendar'}).waitFor();await idle(p);await p.getByLabel('Automatic sync while this page is open').uncheck();await date(p);
    }
-   async function save(p,text){await editor(p).fill(text);await p.getByRole('button',{name:'Save note',exact:true}).click();await p.locator('main > [role=status]').filter({hasText:'Saved on this device.'}).waitFor()}
+   async function save(p,text){await editor(p).fill(text);await p.getByRole('button',{name:'Save',exact:true}).click();await p.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor()}
    async function text(p,value){await p.waitForFunction(value=>document.querySelector('#daily-note')?.value===value,value)}
    async function sync(p){await idle(p);const response=p.waitForResponse(r=>r.url().includes('/api/changes?')&&r.status()===200);await button(p).click();await response;await idle(p)}
    async function snapshot(p){return p.evaluate(async()=>{const request=indexedDB.open('calendar182.computer-staging.v1:account-a');const db=await new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=reject});return new Promise((resolve,reject)=>{const tx=db.transaction(['notes','outbox','history'],'readonly'),notes=tx.objectStore('notes').getAll(),outbox=tx.objectStore('outbox').getAll(),history=tx.objectStore('history').getAll();tx.oncomplete=()=>{db.close();resolve({notes:notes.result,outbox:outbox.result,history:history.result})};tx.onabort=reject})})}
@@ -38,13 +38,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
    await B.locator('.history summary').click();
    await save(A,'Shared tab second');await text(B,'Shared tab second');await B.getByRole('option').filter({hasText:'Shared tab first'}).waitFor({state:'attached'});
    await editor(B).fill('Private draft in tab B');await save(A,'Shared saved change');
-   await B.getByText('Saved notes changed in another tab.',{exact:false}).waitFor();assert.equal(await editor(B).inputValue(),'Private draft in tab B');
-   A.once('dialog',dialog=>dialog.accept());await A.getByRole('button',{name:'Delete note',exact:true}).click();
-   await A.locator('main > [role=status]').filter({hasText:'Deleted on this device.'}).waitFor();assert.equal(await editor(B).inputValue(),'Private draft in tab B');
+   await B.getByText('Saved notes changed in another tab.',{exact:false}).waitFor();assert.equal(await editor(B).inputValue(),'Private draft in tab B');await editor(A).fill('');await A.getByRole('button',{name:'Save',exact:true}).click();
+   await A.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor();assert.equal(await editor(B).inputValue(),'Private draft in tab B');
    await save(B,'Explicit tab B save');await text(A,'Explicit tab B save');
    await editor(A).fill('Concurrent tab A');await editor(B).fill('Concurrent tab B');
-   await Promise.all([A.getByRole('button',{name:'Save note',exact:true}).click(),B.getByRole('button',{name:'Save note',exact:true}).click()]);
-   await Promise.all([A,B].map(p=>p.locator('main > [role=status]').filter({hasText:'Saved on this device.'}).waitFor()));
+   await Promise.all([A.getByRole('button',{name:'Save',exact:true}).click(),B.getByRole('button',{name:'Save',exact:true}).click()]);
+   await Promise.all([A,B].map(p=>p.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor()));
    const before=await snapshot(A),canonical=before.notes.find(note=>note.date===key).text;
    await text(A,canonical);await text(B,canonical);
    assert.ok(before.history.some(note=>note.text==='Concurrent tab A')||canonical==='Concurrent tab A');assert.ok(before.history.some(note=>note.text==='Concurrent tab B')||canonical==='Concurrent tab B');
