@@ -25,8 +25,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   assert.equal(await page.locator('.week-column.chosen').getAttribute('data-date'),'2026-12-01');
   await button('Month').click();
   await button('Today').click();
-  assert.equal(await page.locator('.date.selected[aria-current="date"]').count(),1);
-  await button('Open Day view').click();
+  assert.equal(await page.locator('.focused-day').getAttribute('data-focused-date'),'2026-11-24');
   assert.equal(await button('Day').getAttribute('aria-pressed'),'true');
   console.log('PASS: initial month, two taps, draft preservation, selected-date week at month boundary, Today, Open Day view');
  }finally{await browser.close()}

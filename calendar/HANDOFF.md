@@ -5,6 +5,12 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 ## Current stopping point — read first
 
 
+### Calendar navigation fine-tuning — December 2
+
+Owner approved: Calendar icon/name returns to the current Month overview (today marked, no selected/expanded details); Today opens current-date Day details from every view; Week arrows/swipes/keyboard/wheel move seven days, retaining selected weekday. Month/Year and Day steps retain their respective units. Centralized navigation in App and made the Week component controlled, fixing its former one-day override. Draft models remain mounted. Updated in-app Help and Shensha browser assumptions; added deterministic navigation coverage for all views, draft retention, weekday preservation, gestures, supported bounds, date rollover and 320/390/1280 layouts. Validation: 40 app tests, lint/typecheck and dual Pages builds passed. Chrome/WebKit navigation checks passed, along with Week selection and full Shensha/navigation regressions. The larger cell/header density proposal was not part of this approved navigation change. Mac-hosted served files and data remain unchanged.
+
+
+
 ### Hosted cloud preview working — December 2
 
 Owner completed private GitHub secret installation, created calendar182_worker_svc, assigned the restricted calendar182_worker_test role to calendar182_cloud_test.sqlite only, generated its key, and installed SQLITE_CLOUD_API_KEY as a Worker Secret. Confirmed encrypted secret names only. Initial database request failed because the API key had not yet been created; after the owner completed creation/installation, auth/start returned 302. Never use the secret pasted earlier in chat; it was not saved to repository or files.

@@ -14,9 +14,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   await page.getByRole('button',{name:'Next month',exact:true}).click();
   assert.notEqual(await page.locator('.toolbar h2').textContent(),before);
   await page.getByRole('button',{name:'Today',exact:true}).click();
-  assert.equal(await page.locator('.toolbar h2').textContent(),before);
-  await page.locator('.date').first().click();
-  await page.getByText('DAY DETAILS',{exact:true}).waitFor();
+  await page.getByRole('region',{name:'Day calendar',exact:true}).waitFor();
+  await page.getByLabel('Daily note',{exact:true}).waitFor();
   await openProfile(page,'Settings');
   await page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();
@@ -28,9 +27,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
    await page.getByLabel('Find date',{exact:true}).fill(key);
    await page.getByRole('button',{name:'Show date',exact:true}).click();
    const [year,month,day]=key.split('-').map(Number);
-   assert.equal(await page.locator('.details h2').textContent(),new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(new Date(year,month-1,day,12)));
+   assert.equal(await page.locator('.details h2').textContent(),new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date(year,month-1,day,12)));
   }
-  assert.equal(await page.getByRole('button',{name:'Next month',exact:true}).isDisabled(),true);
+  assert.equal(await page.getByRole('button',{name:'Next day',exact:true}).isDisabled(),true);
   for (const width of [320,390,1280]) {
    await page.setViewportSize({width,height:900});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
