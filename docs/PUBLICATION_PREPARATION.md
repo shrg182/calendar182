@@ -1,6 +1,6 @@
 # Public calendar publication preparation
 
-Prepared December 2, 2026. This is a local checkpoint; no push or Pages deployment was performed.
+Published December 2, 2026. Owner approved the Profile/Education preview and proceeding with publication. Release `27f7480` is deployed at https://shrg182.github.io/calendar182/. [Workflow 47015196426](https://github.com/shrg182/calendar182/actions/runs/47015196426) passed build and deployment. Live Chrome checks passed all Profile sections, lessons, responsive layouts, draft retention and backup guards. The public build remains local-only; hosted GitHub-login synchronization is not activated. The earlier candidate notes below retain their preparation context.
 
 ## Candidate scope
 

@@ -6,7 +6,7 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 
 ### Public Profile release authorized — December 2
 
-Owner reviewed the local Profile/Education preview and said it looks good and to proceed. Publishing the ordinary local-only Pages build is now authorized. Source references in Education target main. The cloud login build remains separate; private credential setup and real hosted cloud acceptance are still pending. Publication verification will be recorded after deployment.
+Owner reviewed the local Profile/Education preview and said it looks good and to proceed. Publishing the ordinary local-only Pages build is now authorized. Source references in Education target main. The cloud login build remains separate; private credential setup and real hosted cloud acceptance are still pending. Published release 27f7480 to main and GitHub Pages. Workflow 47015196426 completed both build and deploy successfully: https://github.com/shrg182/calendar182/actions/runs/47015196426. Live HTML references the same JS/CSS hashes as the locally verified build. A fresh Chrome context passed tests/profile-browser.cjs against https://shrg182.github.io/calendar182/: all six sections, every lesson, focus, 320/390/1280 layouts, note/settings draft retention, import/export guards and a settings download. All browser test notes were invented and stored only in that temporary browser context. Education source links now resolve through published main. The working branch is main; no live Mac service restart or bundle replacement occurred.
 
 
 ### Profile navigation and in-app education — December 2
