@@ -16,7 +16,7 @@ function checked(value:unknown):ExportState{
  return data
 }
 export function PortableExports({checkedSettings,blocked}:{checkedSettings:()=>ShenshaSettings;blocked:boolean}){
- const computer=useContext(ComputerStorageContext),account=computer?.account
+ const computer=useContext(ComputerStorageContext),account=computer?.provider==='sqlitecloud'?undefined:computer?.account
  const localKey=`calendar182.portable-exports.v1:${storageScope()}`
  const [clock,setClock]=useState(()=>Date.now())
  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),60000);return()=>clearInterval(timer)},[])
@@ -53,7 +53,7 @@ export function PortableExports({checkedSettings,blocked}:{checkedSettings:()=>S
    if(account){const next=await remote('export');update(next);if(!next.error)setMessage('Portable archive verified in the selected folder.')}
    else{
     const settings=createShenshaBackup(checkedSettings()),notes=await noteStore.exportBackup(),now=new Date()
-    const archive={format:'calendar182-portable',version:1,exportedAt:now.toISOString(),account:null,scope:'this-browser',notesBackup:notes,settingsBackup:settings,settingsHistory:[]}
+    const archive={format:'calendar182-portable',version:1,exportedAt:now.toISOString(),account:computer?.provider==='sqlitecloud'?computer.account:null,scope:'this-browser',notesBackup:notes,settingsBackup:settings,settingsHistory:[]}
     const serialized=JSON.stringify(archive,null,2)
     if(new TextEncoder().encode(serialized).length>25*1024*1024)throw Error('Archive exceeds the 25 MB import limit.')
     const url=URL.createObjectURL(new Blob([serialized],{type:'application/json'})),link=document.createElement('a')
@@ -88,7 +88,7 @@ export function PortableExportReminder({onSettings}:{onSettings:()=>void}){
  const computer=useContext(ComputerStorageContext)
  const [due,setDue]=useState(false)
  useEffect(()=>{
-  if(computer)return
+  if(computer&&computer.provider!=='sqlitecloud')return
   const check=()=>{try{const value=checked(JSON.parse(localStorage.getItem(`calendar182.portable-exports.v1:${storageScope()}`)||'null'));setDue(Boolean(value.enabled&&value.dueAt&&Date.now()>=Date.parse(value.dueAt)))}catch{setDue(false)}}
   check();const timer=setInterval(check,60000);window.addEventListener('storage',check);window.addEventListener('focus',check)
   return()=>{clearInterval(timer);window.removeEventListener('storage',check);window.removeEventListener('focus',check)}

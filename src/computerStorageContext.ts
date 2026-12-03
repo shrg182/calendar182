@@ -1,6 +1,7 @@
 import {createContext} from 'react'
 
 export interface ComputerStorageControl {
+  provider?:'sqlitecloud'
   account:string
   enabled:boolean
   busy:boolean

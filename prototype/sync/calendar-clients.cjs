@@ -7,7 +7,7 @@ const {spawn}=require('node:child_process');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
  const data=mkdtempSync(join(tmpdir(),'calendar-staging-test-'));
- const server=spawn('python3',['prototype/sync/server.py','--port','0','--data-dir',data,'--calendar-dist','prototype/sync/calendar-dist'],{stdio:['ignore','pipe','pipe']});
+ const server=spawn('python3',['prototype/sync/server.py','--port','0','--data-dir',data,'--calendar-dist',process.env.CALENDAR_TEST_DIST||'prototype/sync/calendar-dist'],{stdio:['ignore','pipe','pipe']});
  let browser;
  try{
   const base=await new Promise((resolve,reject)=>{

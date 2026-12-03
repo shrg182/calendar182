@@ -3,11 +3,16 @@ import {acknowledgeOperation,applyChanges,syncSnapshot,readComputerSyncEnabled} 
 import type {ChangePage,RemoteNote} from './notes.ts'
 
 export interface ComputerSession {account:string;epoch:string}
+type SyncTransport=(path:string,body?:unknown,account?:string)=>Promise<unknown>
+let transport:SyncTransport|undefined
+/** Installed only by the separately built cloud workspace. */
+export function setSyncTransport(next:SyncTransport){transport=next}
 export class ComputerApiError extends Error {
   status:number
   constructor(status:number,message:string){super(message);this.name='ComputerApiError';this.status=status}
 }
 export async function computerApi(path:string,body?:unknown,account?:string):Promise<unknown>{
+  if(transport)return transport(path,body,account)
   const response=await fetch(`/api/${path}`,{
     method:body===undefined?'GET':'POST',credentials:'same-origin',
     headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(account?{'X-Calendar-Account':account}:{})},
@@ -19,7 +24,7 @@ export async function computerApi(path:string,body?:unknown,account?:string):Pro
 export function parseSession(value:unknown):ComputerSession{
   if(!value||typeof value!=='object')throw new Error('Invalid computer session.')
   const {account,epoch}=value as ComputerSession
-  if(typeof account!=='string'||!/^account-[ab]$/.test(account)||typeof epoch!=='string'||!epoch.length)throw new Error('Invalid computer session.')
+  if(typeof account!=='string'||!(/^(account-[ab]|github-[1-9][0-9]{0,19})$/).test(account)||typeof epoch!=='string'||!epoch.length)throw new Error('Invalid computer session.')
   return {account,epoch}
 }
 export function verifyReconnectedSession(value:unknown,previous:ComputerSession):ComputerSession{

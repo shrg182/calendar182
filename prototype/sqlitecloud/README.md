@@ -2,11 +2,21 @@
 
 Prepared November 27, 2026. Existing cloud project accessed through the signed-in native Chrome UI; isolated synthetic database created. No personal data migrated. This is a separate evaluation, not an application integration.
 
+## GitHub-login cloud preview — December 2
+
+Owner authorized proceeding with GitHub sign-in and chose preparation of a free Cloudflare setup (no Cloudflare account yet). A separate cloud UI and Worker now implement login/session handling, account-scoped notes/history/settings sync, pause/retry and portable recovery. See [setup and verification](../../docs/GITHUB_SQLITECLOUD_SETUP.md). Local tests use synthetic identities/storage; no real GitHub OAuth app, scoped cloud key, hosted Worker or personal-data migration exists yet. The existing free SQLite Cloud project was awakened; a harmless Weblite `SELECT 1` confirmed the current binding/result contract. The new cloud schema has only been prepared locally, not uploaded or applied remotely.
+
+The November 27 hold below is historical and superseded for outside-China development by the owner's December 2 instructions. China testing remains deferred. The current Mac service and iCloud exports remain in use. Public Pages remains local-only until a reviewed deployment change.
+
+## Current priority — December 2
+
+Owner deferred China connectivity until the main Calendar182 setup is working reliably. The failed China test below no longer blocks outside-China architecture evaluation of GitHub Pages + SQLite Cloud. It remains undiagnosed and must not be described as resolved. Secure login/token lifecycle, tested account isolation, sync-protocol integration and recovery remain required; no new cloud connection, data migration or deployment is implied by this clarification. Existing free-only budget and current computer/iCloud recovery copies remain in place.
+
 ## Mainland connection failed — November 27
 
 Owner reports the SQLite Cloud test connection in China failed. The tested endpoint, network, error and failure stage have not yet been supplied; the cause is undiagnosed. This result fails the current mainland connectivity gate and takes precedence over successful probes outside China. It does not establish failure on every Chinese network.
 
-Hold further token creation and integration work for this candidate. No temporary user tokens were created. Reconsider only with successful in-region evidence; provider selection remains open. Preserve the isolated fixture and existing Calendar service/backups. Next deployment evaluation must cover the complete frontend, authentication, sync API, database and recovery path on actual mainland networks.
+Historical November 27 hold (superseded for outside-China work December 2): hold further token creation and integration work for this candidate. No temporary user tokens were created. Reconsider only with successful in-region evidence; provider selection remains open. Preserve the isolated fixture and existing Calendar service/backups. Next deployment evaluation must cover the complete frontend, authentication, sync API, database and recovery path on actual mainland networks.
 
 ## Authenticated dashboard checkpoint — November 27
 
@@ -53,7 +63,7 @@ Use synthetic users A and B and two isolated browser profiles for A. Keep result
 5. Measure request counts and bytes with representative history; unchanged refreshes must not fetch the full archive. Agree on latency and traffic targets before acceptance. Record actual plan costs/limits from current provider information.
 6. Export synthetic notes/settings/history and restore separately. Exercise provider backup restore in a disposable database and verify counts/content. Test provider outage and recovery without discarding local work.
 
-Proceed only after these results and the authentication design are reviewed. Current status: candidate on hold after owner-reported mainland connection failure; not selected; no production cutover.
+Proceed only after these results and the authentication design are reviewed. Historical November 27 status: candidate on hold after owner-reported mainland connection failure. December 2: isolated outside-China implementation is authorized; hosted acceptance and production cutover remain pending.
 
 ## Official references checked
 

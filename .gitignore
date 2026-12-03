@@ -29,3 +29,10 @@ __pycache__/
 
 # Generated isolated computer-sync Calendar build
 prototype/sync/calendar-dist/
+
+# Private local cloud credentials and generated cloud-only builds
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+prototype/sqlitecloud/calendar-dist/

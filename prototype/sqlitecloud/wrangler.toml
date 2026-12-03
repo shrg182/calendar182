@@ -1,0 +1,18 @@
+name = "calendar182-sync"
+main = "worker.mjs"
+compatibility_date = "2026-07-01"
+workers_dev = true
+
+# No paid services or database bindings. SQLite Cloud holds the data.
+# Complete these public values after the free Worker address is reserved.
+[vars]
+CLIENT_URL = "https://shrg182.github.io/calendar182/"
+BACKEND_URL = "https://REPLACE-WITH-YOUR-WORKER.workers.dev"
+GITHUB_CLIENT_ID = "REPLACE-WITH-GITHUB-OAUTH-CLIENT-ID"
+ALLOWED_GITHUB_IDS = "30032890"
+SQLITE_CLOUD_GATEWAY = "https://cpoixs1gok.g4.gateway.sqlite.cloud"
+SQLITE_CLOUD_DATABASE = "calendar182_cloud_test.sqlite"
+
+# Set privately using Wrangler/dashboard secrets, never VITE_ variables:
+# GITHUB_CLIENT_SECRET
+# SQLITE_CLOUD_API_KEY (least-privileged key for this test DB only)

@@ -27,6 +27,9 @@ export function OfflineStatus(){
       const existing=await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL).catch(()=>undefined)
       if(active)setStatus(existing?.active?'Offline app ready. Saved local notes can reopen in this browser without a connection.':'Offline app could not be prepared. Keep this page open and retry when connected.')
     })
+    // Registration can resolve between installing/active transitions, especially
+    // when another tab completes installation. Observe readiness as well.
+    void navigator.serviceWorker.ready.then(value=>{if(active&&value.active)watch(value.active)})
     const check=()=>{if(registration&&navigator.onLine)void registration.update().catch(()=>{})}
     window.addEventListener('online',check);window.addEventListener('focus',check)
     return ()=>{active=false;window.removeEventListener('online',check);window.removeEventListener('focus',check)}

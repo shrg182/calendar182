@@ -10,7 +10,7 @@ function computerOfflineShell():Plugin{
     name:'computer-offline-shell',enforce:'post',apply:'build',
     configResolved(config){base=config.base},
     generateBundle(_,bundle){
-      if(process.env.VITE_COMPUTER_SYNC!=='1')return
+      if(process.env.VITE_COMPUTER_SYNC!=='1'&&process.env.VITE_SQLITE_CLOUD!=='1')return
       const template=readFileSync(new URL('./tools/offline-worker.js',import.meta.url),'utf8')
       const hash=createHash('sha256').update(template)
       for(const [name,item] of Object.entries(bundle).sort(([a],[b])=>a.localeCompare(b))){

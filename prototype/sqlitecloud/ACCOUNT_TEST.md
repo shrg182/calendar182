@@ -1,5 +1,7 @@
 # Authenticated evaluation setup
 
+December 2 update: the China gate below is historical. Owner authorized outside-China GitHub-login implementation and preparation of a free Cloudflare setup. See [current setup](../../docs/GITHUB_SQLITECLOUD_SETUP.md). The new Worker uses server-side account authorization with a private database-scoped key; it does not claim access-token RLS verification from this older fixture. No new real tokens or keys were created.
+
 On hold November 27: owner reports mainland-China connection failure. Do not proceed with temporary-token creation or integration until this connectivity gate is resolved and the candidate is reconsidered. The procedure below is retained for a possible later evaluation.
 
 Status: fixture executed in isolated `calendar182_eval.sqlite`; administrative update/reload persistence verified. RLS enabled and the four policies below deployed through the dashboard. User-token isolation tests not yet executed. Temporary-token creation requires action-time browser approval. Do not share keys in chat or commit credentials. The gateway URL alone grants no administrative access.

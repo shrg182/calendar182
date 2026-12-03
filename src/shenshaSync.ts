@@ -7,7 +7,7 @@ export interface RemoteSettings {revision:number;settings:ShenshaSettings|null}
 export interface SettingsState {settings:ShenshaSettings;epoch:string|null;revision:number;pending:{id:string;base:number;settings:ShenshaSettings}|null;conflict:RemoteSettings|null;generation:number}
 const event='calendar-shensha-changed'
 const operationId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')
-export const isComputerSettings=()=>storageScope().startsWith('calendar182.computer-staging.v1:')
+export const isComputerSettings=()=>['calendar182.computer-staging.v1:','calendar182.sqlitecloud.v1:'].some(prefix=>storageScope().startsWith(prefix))
 export function settingsChanged(){window.dispatchEvent(new Event(event));window.dispatchEvent(new Event('calendar-note-saved'))}
 export function subscribeSettings(callback:()=>void){
  const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel(`shensha:${storageScope()}`):null

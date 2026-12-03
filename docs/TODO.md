@@ -1,5 +1,11 @@
 # Calendar182 todo list
 
+## Current priority — GitHub Pages and SQLite Cloud
+
+December 2 implementation: GitHub-login cloud preview and Cloudflare Worker prepared locally, using synthetic test data. Owner chose free Cloudflare setup and has no account yet. See [setup/acceptance](GITHUB_SQLITECLOUD_SETUP.md). Next: owner signs into a free Cloudflare account, then configure the reviewed GitHub OAuth app and isolated database/key, complete hosted acceptance, and only then review publication/migration. China access is deferred, not a blocker. Existing Mac sync/iCloud exports remain active.
+
+December 2 owner clarification: defer China connectivity until Calendar182 is running reliably and in order. The prior failed China test is historical evidence, not a blocker for outside-China design and evaluation. Prioritize secure login, account isolation, cloud sync integration, offline/retry/conflict behavior, and verified recovery for the GitHub Pages + SQLite Cloud candidate. Verify whether hosted functions and user-token issuance cover backend needs before promising that no separate backend is required. Keep the existing free-only budget, computer service and iCloud backups. This priority change does not itself authorize personal-data migration, paid resources or production cutover. China tests remain deferred.
+
 ## Mainland China testing and hosting
 
 December 2 owner decision: postpone storage/cloud service testing in China, including the Nutstore follow-up. Preserve prototypes; do not resume provider tests or connections without a new instruction. Current computer sync/backups remain in use.

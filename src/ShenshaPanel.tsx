@@ -35,7 +35,7 @@ export function ShenshaSettingsPanel({model}:{model:Model}){
  const [search,setSearch]=useState('')
  function describe(value:ShenshaSettings){return <><p>Time zone: {value.zone||'Device time zone'}</p><p>Retained birth pillars: {Object.values(value.birth).filter(Boolean).join('、')||'None'}</p><ul>{items.map(([id,name])=>{const rule=value.selections[id];return <li key={id}>{name}: {rule.enabled?'On':'Off'} · {rule.targets.join('、')||'No targets'} · {originLabels[rule.origin||'unclassified']}{rule.effect?' · '+rule.effect:''}</li>})}</ul></>}
  return <section className="shensha-settings" aria-label="Shensha settings"><h2>Shensha · 神煞</h2>
- <p>Enable an item, then choose its matching targets. Turning it off retains its targets. {model.computer?'Saved selections sync through your computer with this account when computer sync is enabled.':'These selections are saved in this browser only.'} Shensha settings are separate from notes backups.</p>
+ <p>Enable an item, then choose its matching targets. Turning it off retains its targets. {model.computer?'Saved selections sync with this account when synchronization is enabled.':'These selections are saved in this browser only.'} Shensha settings are separate from notes backups.</p>
  <fieldset className="shensha-editor" disabled={!model.ready||model.busy}><label>Calculation time zone <input value={model.draft.zone} placeholder="Device time zone (leave blank)" onChange={e=>model.setDraft({...model.draft,zone:e.target.value.trim()})}/></label>
  <p>Use an IANA name such as America/Detroit or Asia/Shanghai. Blank uses this device’s time zone.</p>
  <label>Find Shensha <input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>

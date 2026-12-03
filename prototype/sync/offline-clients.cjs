@@ -6,7 +6,7 @@ const {spawn}=require('node:child_process');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
  const temp=mkdtempSync(join(tmpdir(),'calendar-offline-')),data=join(temp,'data'),dist=join(temp,'dist');
- cpSync('prototype/sync/calendar-dist',dist,{recursive:true});
+ cpSync(process.env.CALENDAR_TEST_DIST||'prototype/sync/calendar-dist',dist,{recursive:true});
  const service=spawn('python3',['prototype/sync/server.py','--port','0','--data-dir',data,'--calendar-dist',dist],{stdio:['ignore','pipe','pipe']});
  let browser;
  try{
@@ -24,11 +24,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const syncPanel=p=>p.getByRole('complementary',{name:'Computer synchronization'});
   const syncStatus=p=>syncPanel(p).getByRole('status');
   const syncButton=p=>syncPanel(p).getByRole('button',{name:'Sync now',exact:true});
-  async function openDate(p){await p.getByLabel('Find date',{exact:true}).fill('2026-11-17');await p.getByRole('button',{name:'Show date',exact:true}).click();await editor(p).waitFor()}
+  async function openDate(p){await p.getByLabel('Find date',{exact:true}).fill('2026-11-17');await p.getByRole('button',{name:'Show date',exact:true}).click();await p.getByRole('button',{name:'Day',exact:true}).click();await editor(p).waitFor()}
   async function idle(p){await p.waitForFunction(()=>{const button=document.querySelector('.computer-sync[aria-label="Computer synchronization"] button');return button&&!button.disabled})}
   async function connect(p){
    await p.goto(base+'/calendar/');await p.getByLabel('Test token',{exact:true}).fill(credentials['account-a']);await p.getByRole('button',{name:'Connect computer sync',exact:true}).click();
-   await syncStatus(p).filter({hasText:'Saved notes synced.'}).waitFor();await idle(p);await openDate(p);
+   await syncStatus(p).filter({hasText:/Saved notes.*synced\./}).waitFor();await idle(p);await openDate(p);
    await p.getByRole('complementary',{name:'Offline availability'}).getByRole('status').filter({hasText:'Offline app ready.'}).waitFor();
   }
   async function save(p,text){await editor(p).fill(text);await p.getByRole('button',{name:'Save',exact:true}).click();await p.locator('.notebook-status').filter({hasText:'1 note saved on this device.'}).waitFor()}
@@ -43,7 +43,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   assert.equal(await editor(page).inputValue(),'Saved before offline opening');
   await save(page,'Saved after offline reload');await page.reload();await openDate(page);
   assert.equal(await editor(page).inputValue(),'Saved after offline reload');
-  await context.setOffline(false);await syncStatus(page).filter({hasText:'Saved notes synced.'}).waitFor();await idle(page);
+  await context.setOffline(false);await syncStatus(page).filter({hasText:/Saved notes.*synced\./}).waitFor();await idle(page);
   await manualSync(peer);assert.equal(await editor(peer).inputValue(),'Saved after offline reload');
   const cached=await page.evaluate(async()=>{const result=[];for(const name of await caches.keys()){if(name.startsWith('calendar182-shell:'))for(const request of await (await caches.open(name)).keys())result.push(request.url)}return result});
   assert.ok(cached.some(url=>url.endsWith('/calendar/')));
@@ -54,7 +54,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.getByRole('form',{name:'Reconnect computer synchronization'}).waitFor();
   assert.equal(await editor(page).inputValue(),'Saved after offline reload');
   await page.getByLabel('Reconnect test token',{exact:true}).fill(credentials['account-a']);await page.getByRole('button',{name:'Reconnect same account',exact:true}).click();
-  await syncStatus(page).filter({hasText:'Saved notes synced.'}).waitFor();await idle(page);
+  await syncStatus(page).filter({hasText:/Saved notes.*synced\./}).waitFor();await idle(page);
   // Broken new shell must not replace the working cache.
   const original=readFileSync(join(dist,'offline-worker.js'),'utf8');
   const build=JSON.parse(original.match(/const BUILD = (.*);/)[1]);
@@ -64,7 +64,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   assert.ok((await page.evaluate(()=>caches.keys())).includes(build.cache));
   assert.equal((await page.evaluate(()=>caches.keys())).includes(broken.cache),false);
   await context.setOffline(true);await page.reload();await openDate(page);assert.equal(await editor(page).inputValue(),'Saved after offline reload');
-  await context.setOffline(false);await syncStatus(page).filter({hasText:'Saved notes synced.'}).waitFor();await idle(page);
+  await context.setOffline(false);await syncStatus(page).filter({hasText:/Saved notes.*synced\./}).waitFor();await idle(page);
   // A valid update waits; it never reloads a draft or activates across existing tabs.
   const updated={...build,cache:build.cache+'-next'};
   writeFileSync(join(dist,'index.html'),readFileSync(join(dist,'index.html'),'utf8').replace('<title>Calendar</title>','<title>Calendar updated test</title>'));

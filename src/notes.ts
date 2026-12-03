@@ -4,6 +4,7 @@ export interface Note {date:string;text:string;createdAt:string;updatedAt:string
 let database: Promise<IDBDatabase>|undefined
 let databaseName='calendar182.notes.v1'
 let staging=false
+let cloudAccount:string|null=null
 export function storageScope(){return databaseName}
 export function subscribeNoteChanges(listener:(kind:StorageChange,external:boolean)=>void){return subscribeStorage(databaseName,listener)}
 export function notifySessionChanged(){notifyStorage(databaseName,'session')}
@@ -11,6 +12,12 @@ export function configureComputerStorage(account:string){
   const name=`calendar182.computer-staging.v1:${account}`
   if(database && databaseName!==name)throw new Error('Reload before changing accounts. Local notes are retained.')
   databaseName=name;staging=true
+}
+export function configureCloudStorage(account:string,service:string){
+  if(!/^github-[1-9][0-9]{0,19}$/.test(account))throw Error('Invalid cloud account.')
+  const name=`calendar182.sqlitecloud.v1:${encodeURIComponent(new URL(service).origin)}:${account}`
+  if(database&&databaseName!==name)throw Error('Reload before changing cloud accounts. Local notes are retained.')
+  databaseName=name;staging=true;cloudAccount=account
 }
 function makeOperationId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')
@@ -91,7 +98,7 @@ export async function saveNotes(updates:Record<string,string>):Promise<Note[]>{
   })
 }
 export interface BackupProvenance {
-  version:1; storage:'local'|'computer'; account:string|null; serviceEpoch:string|null; cursor:number|null
+  version:1; storage:'local'|'computer'|'sqlitecloud'; account:string|null; serviceEpoch:string|null; cursor:number|null
 }
 export async function exportBackup(){
   const db=await open()
@@ -101,8 +108,8 @@ export async function exportBackup(){
     const sync=staging?tx.objectStore('meta').get('sync'):null
     tx.oncomplete=()=>{
       const meta=sync?.result as SyncMeta|undefined
-      const provenance:BackupProvenance={version:1,storage:staging?'computer':'local',
-        account:staging?databaseName.slice('calendar182.computer-staging.v1:'.length):null,
+      const provenance:BackupProvenance={version:1,storage:cloudAccount?'sqlitecloud':staging?'computer':'local',
+        account:cloudAccount||(staging?databaseName.slice('calendar182.computer-staging.v1:'.length):null),
         serviceEpoch:meta?.epoch??null,cursor:meta?.cursor??null}
       resolve({app:'calendar182',version:1,exportedAt:new Date().toISOString(),notes:notes.result,history:history.result,outbox:outbox.result,provenance})
     }
