@@ -26,16 +26,22 @@ To recover earlier text, open a date → Note history → choose a version → U
 
 ## Project documentation
 
+Start with the [Calendar182 learning guide](education/README.md) for beginner introductions, project-specific tutorials, a glossary and exercises covering the tools and concepts used to build this project.
+
 Scheduled monthly, quarterly, and yearly portable exports are implemented for the computer service. The public build offers reminders and manual downloads. See [portable exports](docs/PORTABLE_EXPORTS.md) and [publication preparation](docs/PUBLICATION_PREPARATION.md).
 
 The application and Git repository root is `calendar182/`. Run development commands from this directory. The nested [`calendar/`](calendar/) folder preserves the moved planning workspace: design briefs, reviews, and early audit snapshots. Current application documentation lives in [`docs/`](docs/); the consolidated development handoff is [`calendar/HANDOFF.md`](calendar/HANDOFF.md).
 
 ## Isolated GitHub-login cloud preview
 
-A separately built GitHub-login + SQLite Cloud preview is prepared on the `github-sqlitecloud-preview` branch. It uses a small Cloudflare Worker for private login/sync logic. Hosted activation still needs the owner's free Cloudflare account, GitHub OAuth app and database-scoped key; it is not deployed or connected to personal notes. The normal build and public deployment stay local-only. See [setup and acceptance](docs/GITHUB_SQLITECLOUD_SETUP.md).
+A separately built GitHub-login + SQLite Cloud preview is prepared on the `github-sqlitecloud-preview` branch. It uses a small Cloudflare Worker for private login/sync logic. The free Worker, GitHub OAuth app and isolated cloud schema are prepared. Private credential setup and hosted end-to-end acceptance remain unfinished; no personal notes have been migrated. The normal build and public deployment stay local-only. See [setup and acceptance](docs/GITHUB_SQLITECLOUD_SETUP.md).
 
 ## Isolated computer-sync test
 
 The ordinary development preview remains local-only. A separate Calendar staging build now connects to the computer-hosted Python sync experiment using isolated account-specific notes. Run `npm run build:computer` and follow the [staging instructions](prototype/sync/README.md#calendar-ui-staging-build--2026-11-17). It uses test credentials and synthetic notes; provider switching and production account handling are not implemented.
 
 The isolated build also supports offline reopening and safe waiting updates on secure origins. Plain HTTP LAN addresses cannot provide this on iPad; optional local HTTPS setup requires explicit device certificate trust. See [offline loading and local HTTPS](docs/OFFLINE_LOADING.md). The public build is unchanged.
+
+### Profile and learning
+
+Open **Profile** for Account, Settings, Backups & data, Help, Education and About. Profile also works without signing in, as **This device**. Note search, Save and Today stay on the calendar; connected builds retain Sync now near the calendar. Education includes the bundled lessons, glossary and practice guide from `education/`; a build does not publish these changes automatically.

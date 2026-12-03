@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 const assert=require('node:assert/strict');
 const {mkdtempSync,readFileSync,readdirSync,rmSync,renameSync,mkdirSync}=require('node:fs');
 const {tmpdir}=require('node:os');const {join}=require('node:path');const {spawn,execFileSync}=require('node:child_process');
@@ -13,7 +14,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/calendar/');await page.getByLabel('Test token',{exact:true}).fill(credentials['account-a']);await page.getByRole('button',{name:'Connect computer sync',exact:true}).click();
   await page.getByRole('button',{name:'Day',exact:true}).click();await page.getByLabel('Daily note',{exact:true}).fill('draft survives exports');
-  await page.getByRole('button',{name:'Settings',exact:true}).click();const panel=page.locator('.portable-exports');
+  await openProfile(page,'Backups & data');const panel=page.locator('.portable-exports');
   await panel.getByLabel('Enable automatic exports',{exact:false}).waitFor();
   const session=await (await page.request.get(base+'/api/session')).json();
   const settings=JSON.parse(execFileSync('python3',['-c',"import sys,json;sys.path.insert(0,'prototype/sync');from test_shensha import settings;print(json.dumps(settings('America/Detroit')))"],{encoding:'utf8'}));
@@ -45,7 +46,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
    const relative=new URL(route.request().url()).pathname.slice('/calendar182/'.length)||'index.html';
    const path=join(process.cwd(),'dist',relative);await route.fulfill({body:readFileSync(path),contentType:relative.endsWith('.js')?'text/javascript':relative.endsWith('.css')?'text/css':relative.endsWith('.svg')?'image/svg+xml':'text/html'});
   });
-  await local.goto('http://calendar182.test/calendar182/');await local.getByRole('button',{name:'Settings',exact:true}).click();const localPanel=local.locator('.portable-exports');
+  await local.goto('http://calendar182.test/calendar182/');await openProfile(local,'Backups & data');const localPanel=local.locator('.portable-exports');
   await localPanel.getByLabel('Enable export reminders').check();await localPanel.getByLabel('Frequency',{exact:true}).selectOption('quarterly');await localPanel.getByRole('button',{name:'Save export schedule',exact:true}).click();await localPanel.getByText('Export schedule saved.',{exact:true}).waitFor();
   const downloading=local.waitForEvent('download');await localPanel.getByRole('button',{name:'Export now',exact:true}).click();const download=await downloading;const output=await download.path();const localArchive=JSON.parse(readFileSync(output,'utf8'));assert.equal(localArchive.format,'calendar182-portable');assert.equal(localArchive.scope,'this-browser');assert.equal(localArchive.settingsBackup.format,'calendar182-shensha');
   await local.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('calendar182.portable-exports'));const value=JSON.parse(localStorage[key]);value.dueAt='2020-01-01T00:00:00Z';localStorage[key]=JSON.stringify(value)});await local.reload();await local.getByRole('button',{name:'Open export settings',exact:true}).waitFor();

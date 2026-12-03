@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
@@ -30,7 +31,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
    await editor.fill(`Week plan ${i}`);
    if(i<6)await page.getByRole('button',{name:'Next day',exact:true}).click();
   }
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(page,'Settings');
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   await page.evaluate(()=>{window.originalTransaction=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(args[1]==='readwrite')throw new DOMException('Injected failure','QuotaExceededError');return window.originalTransaction.apply(this,args)}});
   await save.click();await status.filter({hasText:'Could not save.'}).waitFor();

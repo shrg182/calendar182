@@ -3,6 +3,8 @@ import {createContext} from 'react'
 export interface ComputerStorageControl {
   provider?:'sqlitecloud'
   account:string
+  accountLabel?:string
+  signOut?:(all:boolean)=>void
   enabled:boolean
   busy:boolean
   syncing:boolean

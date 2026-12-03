@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 // Tests the real Calendar staging build, not the standalone experiment editor.
 const assert=require('node:assert/strict');
 const {mkdtempSync,readFileSync,rmSync}=require('node:fs');
@@ -78,7 +79,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   // Local-only selection is durable and does not upload saved edits or lose drafts.
   await waitIdle(B);await B.getByLabel('Automatic sync while this page is open').uncheck();
   await editor(A).fill('Draft kept while selecting storage');
-  await A.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(A,'Settings');
   await A.locator('input[value=local]').click();
   await syncStatus(A).filter({hasText:'Computer sync paused.'}).waitFor();
   assert.equal(await syncButton(A).isDisabled(),true);
@@ -93,7 +94,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await ca.setOffline(true);await save(A,'Paused offline edit');await ca.setOffline(false);
   await sync(B);assert.equal(await editor(B).inputValue(),'Automatic Calendar sync');
   assert.equal(pausedRequests,0);
-  await A.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(A,'Settings');
   await A.locator('input[value=computer]').click();
   await syncStatus(A).filter({hasText:/Saved notes.*synced\./}).waitFor();await waitIdle(A);
   await A.getByRole('button',{name:'Back to calendar',exact:true}).click();
@@ -141,7 +142,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await syncButton(A).click();await syncStatus(A).filter({hasText:'Sign-in expired'}).waitFor();await reconnectForm.waitFor();
   assert.equal((await A.evaluate(async()=>fetch('/api/changes').then(r=>r.json()))).changes.length,0);
   // Reauthentication must respect a local-only selection made while expired.
-  await A.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(A,'Settings');
   await A.locator('input[value=local]').click();await syncStatus(A).filter({hasText:'Computer sync paused.'}).waitFor();
   await A.getByLabel('Reconnect test token',{exact:true}).fill(credentials['account-a']);
   await A.getByRole('button',{name:'Reconnect same account',exact:true}).click();await reconnectForm.waitFor({state:'detached'});
@@ -152,7 +153,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await sync(C);assert.equal(await editor(C).inputValue(),'');
   const names=await B.evaluate(async()=>(await indexedDB.databases()).map(db=>db.name));
   assert.equal(names.includes('calendar182.notes.v1'),false);assert.equal(names.some(n=>n.startsWith('calendar182.sync-prototype')),false);
-  await B.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(B,'Settings');
   await B.getByText('Connected in this isolated test build',{exact:true}).waitFor();
   for(const width of [320,390,1280]){await B.setViewportSize({width,height:900});assert.equal(await B.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)}
   assert.equal(await B.locator('.computer-sync[aria-label="Computer synchronization"]').count(),1);

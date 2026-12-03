@@ -1,5 +1,4 @@
 import {ComputerStorageContext} from './computerStorageContext'
-import {ShenshaBackupPanel} from './ShenshaBackupPanel'
 import {useContext,useRef,useState} from 'react'
 import {useShensha} from './useShensha'
 import {contextForDate,evaluate,items,targetsFor,originLabels,encounteredTargets,effectFor,stems,branches} from './shensha'
@@ -48,7 +47,7 @@ export function ShenshaSettingsPanel({model}:{model:Model}){
  {model.dirty&&<p>Unsaved Shensha selections. Day results use your last saved selections.</p>}<p role="status">{model.status}</p>
  </fieldset>
  {model.conflict&&<section aria-label="Shensha sync conflict"><h3>Review Shensha settings conflict</h3><p>Another device saved different settings. Export your local settings to keep a separate copy before choosing. This replaces the complete settings version, including retained birth data.</p><details><summary>This device’s saved settings</summary>{describe(model.saved)}</details><details><summary>Computer settings</summary>{model.conflict.settings&&describe(model.conflict.settings)}</details><button disabled={model.dirty} onClick={()=>void model.resolveConflict('local')}>Keep this device’s settings</button><button disabled={model.dirty} onClick={()=>void model.resolveConflict('remote')}>Use computer settings</button></section>}
- <ShenshaBackupPanel model={model}/>
+
  <details><summary>Shensha calculation conventions</summary><p>Matches use manually selected targets, not birth-chart inference. Year changes at 立春; month changes at the twelve 节. Year/month boundaries use estimated solar-term times evaluated at local noon. Day changes at midnight. Both 子 segments use that civil date’s day stem. Hour results require the same item to match at least two year/month/day pillars. Counts are per item and pillar. 空亡 is a moderating influence, not cancellation. Other matches retain their natural colors and strength; no percentage reduction is assigned. This is traditional rule matching, not a prediction.</p></details></section>
 }
 const clock=(minutes:number)=>`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`

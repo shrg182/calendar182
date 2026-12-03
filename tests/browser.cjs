@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 (async () => {
@@ -16,8 +17,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   assert.equal(await page.locator('.toolbar h2').textContent(),before);
   await page.locator('.date').first().click();
   await page.getByText('DAY DETAILS',{exact:true}).waitFor();
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
-  await page.getByRole('heading',{name:'Data & synchronization'}).waitFor();
+  await openProfile(page,'Settings');
+  await page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:'/tmp/calendar182-mobile.png',fullPage:true});

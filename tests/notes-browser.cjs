@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
@@ -9,7 +10,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.locator('.date').first().click();await page.locator('.date').first().click();
   const editor=page.getByRole('textbox',{name:'Daily note'});
   await editor.fill('Browser persistence test\n第二行');
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(page,'Settings');
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   assert.equal(await editor.inputValue(),'Browser persistence test\n第二行');
   await page.getByRole('button',{name:'Save',exact:true}).click();
@@ -25,12 +26,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.evaluate(()=>{IDBDatabase.prototype.transaction=window.originalTransaction});
   await page.getByRole('button',{name:'Save',exact:true}).click();
   await page.getByRole('status').filter({hasText:'1 note saved on this device.'}).waitFor();
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByRole('searchbox',{name:'Note text',exact:true}).fill('failed-save');
   await page.getByRole('status').filter({hasText:'1 matching notes.'}).waitFor();
   await page.locator('.note-search li button').click();
   assert.equal(await editor.inputValue(),'Keep this failed-save draft');
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(page,'Backups & data');
   const downloadPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export notes backup',exact:true}).click();
   const download=await downloadPromise;

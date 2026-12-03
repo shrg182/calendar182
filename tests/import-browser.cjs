@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
@@ -11,13 +12,13 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.getByRole('button',{name:'Day',exact:true}).click();
   const editor=page.getByRole('textbox',{name:'Daily note'});
   await editor.fill('Unsaved local draft');
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(page,'Backups & data');
   assert.equal(await page.getByLabel('Import notes backup',{exact:true}).isDisabled(),true);
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   await page.getByRole('button',{name:'Save',exact:true}).click();
   await page.getByRole('status').filter({hasText:'1 note saved on this device.'}).waitFor();
   const payload={app:'daymark',version:1,notes:[{date:civil,text:'Imported legacy note',createdAt:'2026-01-01T12:00:00Z',updatedAt:'2026-01-02T12:00:00Z'}]};
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(page,'Backups & data');
   const upload=async value=>page.getByLabel('Import notes backup',{exact:true}).setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});
   await upload(payload);
   await page.getByText('1 notes ready; 1 dates already exist.',{exact:false}).waitFor();
@@ -32,7 +33,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   assert.equal(await editor.inputValue(),'Imported legacy note');
   await page.reload();await page.getByLabel('Find date',{exact:true}).fill(civil);await page.getByRole('button',{name:'Show date',exact:true}).click();await page.getByRole('button',{name:'Day',exact:true}).click();
   assert.equal(await editor.inputValue(),'Imported legacy note');
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(page,'Backups & data');
   await upload({...payload,notes:[...payload.notes,...payload.notes]});
   await page.getByRole('alert').filter({hasText:'Duplicate note dates'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Import notes',exact:true}).count(),0);

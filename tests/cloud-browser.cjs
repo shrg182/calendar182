@@ -1,3 +1,4 @@
+async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 // Real browser/app/SQLite protocol; GitHub identity and remote storage are synthetic.
 const assert=require('node:assert/strict');
 const {createServer}=require('node:http');
@@ -58,7 +59,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await a.editor.fill('Updated remote note');await a.page.getByRole('button',{name:'Save',exact:true}).click();
   await peer.page.getByRole('button',{name:'Sync now',exact:true}).click();assert.equal(await peer.editor.inputValue(),'peer private draft');
   // Save a cloud settings change and observe it independently.
-  await a.page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(a.page,'Settings');
   await a.page.getByLabel('Calculation time zone',{exact:true}).fill('America/Detroit');
   const uploadedSettings=a.page.waitForResponse(r=>r.url()===base+'/api/shensha'&&r.request().method()==='POST'&&r.status()===200,{timeout:30000});
   await a.page.getByRole('button',{name:'Save Shensha selections',exact:true}).click();await uploadedSettings;
@@ -72,17 +73,19 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await a.page.getByText('1 note saved on this device.',{exact:true}).waitFor();
   if(process.env.TEST_ENGINE!=='webkit'){await a.page.reload();await a.page.getByRole('button',{name:'Day',exact:true}).click()}
   assert.equal(await a.editor.inputValue(),'offline cloud queue');
+  await openProfile(a.page,'Education');await a.page.getByRole('article',{name:'Tutorial'}).getByRole('link',{name:'1. The project map',exact:true}).click();await a.page.getByRole('article',{name:'Tutorial'}).getByRole('heading',{name:/The project map/}).waitFor();await a.page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   if(process.env.TEST_ENGINE==='webkit')await a.context.unroute('**/*',abortNetwork);else await a.context.setOffline(false);
   // A restored connection requires the same GitHub identity before queued upload.
-  const uploadedOffline=a.page.waitForResponse(r=>r.url()===base+'/api/operations'&&r.request().method()==='POST'&&r.status()===200,{timeout:30000});
+  // Observe durable acceptance, including uploads that finish as connectivity returns.
+  const acceptedOffline=()=>h.db.prepare('SELECT text FROM c182_changes WHERE account=? ORDER BY revision DESC LIMIT 1').get('github-101')?.text==='offline cloud queue';
   if(process.env.TEST_ENGINE==='webkit')await a.page.getByRole('button',{name:'Sync now',exact:true}).click();else await a.page.getByRole('button',{name:'Sign in again with GitHub',exact:true}).click();
-  await uploadedOffline;
+  await new Promise((resolve,reject)=>{const deadline=Date.now()+30000;function check(){if(acceptedOffline())resolve();else if(Date.now()>deadline)reject(Error('Offline edit was not accepted'));else setTimeout(check,50)}check()});
   await a.page.getByRole('complementary',{name:'Cloud synchronization',exact:true}).getByText('Saved notes and Shensha settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
   const rows=h.db.prepare('SELECT text FROM c182_changes WHERE account=? ORDER BY revision DESC').all('github-101');assert.equal(rows[0].text,'offline cloud queue');
-  await a.page.getByRole('button',{name:'Settings',exact:true}).click();
+  await openProfile(a.page,'Settings');
   assert.equal(await a.page.getByLabel('Calculation time zone',{exact:true}).inputValue(),'America/Detroit');
   assert.equal(await a.page.getByText('Computer service & backups',{exact:true}).count(),0);
-  const panel=a.page.locator('.portable-exports');assert.equal(await panel.getByLabel('Enable export reminders',{exact:false}).count(),1);
+  await openProfile(a.page,'Backups & data');const panel=a.page.locator('.portable-exports');assert.equal(await panel.getByLabel('Enable export reminders',{exact:false}).count(),1);
   const downloading=a.page.waitForEvent('download');await panel.getByRole('button',{name:'Export now',exact:true}).click();const download=await downloading;
   const archive=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(archive.notesBackup.provenance.storage,'sqlitecloud');assert.equal(archive.notesBackup.provenance.account,'github-101');
   assert.equal(archive.settingsBackup.settings.zone,'America/Detroit');assert.equal(JSON.stringify(archive).includes('test-secret'),false);
@@ -95,6 +98,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   // Expiry retains the peer's unsaved draft and gives an in-place sign-in path.
   h.advance(3601);await peer.page.getByRole('button',{name:'Sync now',exact:true}).click();await peer.page.getByRole('button',{name:'Sign in again with GitHub',exact:true}).waitFor();assert.equal(await peer.editor.inputValue(),'peer private draft');
   await peer.page.getByRole('button',{name:'Sign in again with GitHub',exact:true}).click();await peer.page.getByRole('button',{name:'Sign in again with GitHub',exact:true}).waitFor({state:'detached'});assert.equal(await peer.editor.inputValue(),'peer private draft');
+  await openProfile(b.page,'Account');await b.page.getByRole('region',{name:'Account',exact:true}).getByRole('button',{name:'Sign out',exact:true}).waitFor();assert.equal(await b.page.getByRole('button',{name:'Sign out all devices',exact:true}).count(),1);
   assert.deepEqual([...a.errors,...peer.errors,...b.errors],[]);
   console.log(`PASS (${process.env.TEST_ENGINE||'chrome'}): cross-origin GitHub popup/proof exchange, separate accounts, two-client sync, private drafts, settings, offline save/reconnect, isolated portable restore, expiry recovery and 320/1280 layouts (synthetic identities/storage). ${process.env.TEST_ENGINE==='webkit'?'WebKit offline reload is unverified: Inspector blocks network-disabled navigations.':'Actual offline reload also passed.'}`);
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));await new Promise(resolve=>frontend.close(resolve));h.db.close()}

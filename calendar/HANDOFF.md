@@ -4,6 +4,24 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 
 ## Current stopping point — read first
 
+### Public Profile release authorized — December 2
+
+Owner reviewed the local Profile/Education preview and said it looks good and to proceed. Publishing the ordinary local-only Pages build is now authorized. Source references in Education target main. The cloud login build remains separate; private credential setup and real hosted cloud acceptance are still pending. Publication verification will be recorded after deployment.
+
+
+### Profile navigation and in-app education — December 2
+
+Owner approved placing Settings inside Profile and relocating Help/Education there. Implemented Calendar/Profile navigation and six Profile sections: Account, Settings, Backups & data, Help, Education, About. Local-only Profile needs no login and says This device. Connected builds keep Sync now beside the calendar; cloud sign-out controls moved to Account using the existing logout flow. Note search stays with Calendar. Backup schedules, note imports/exports and Shensha imports/exports now live in Backups & data. Note/Shensha model hooks remain mounted across navigation, preserving unsaved drafts.
+
+Education renders the repository lessons, glossary and practice guide in-app with react-markdown/remark-gfm; HTML is skipped. Relative lesson links navigate locally, source references open GitHub, and the lesson/renderer bundle loads on demand. Computer/cloud offline shell includes that bundle. Existing source-reference links to unpublished branch files require publishing that branch to resolve on GitHub. Updated navigation tests and added tests/profile-browser.cjs.
+
+Validation: 40 app tests, six cloud service groups, typecheck/lint and public/isolated computer/cloud builds passed. Chrome/WebKit Profile checks cover all lessons, focus, 320/390/1280 layouts, draft preservation and export guards. Chrome note persistence/failure/retry/search, legacy import, batch-note, Shensha and Shensha-backup regressions passed. Synthetic cloud Chrome/WebKit checks passed, including opening the tutorial module for the first time offline and locating sign-out in Account. Chrome also passed a true offline reload; WebKit offline reload remains unverified because Inspector blocks network-disabled navigations. Replaced a timing-sensitive response wait with a durable server acceptance check. Computer/public portable-export regressions passed. These checks use invented identities and temporary storage, not hosted authentication acceptance. No Pages publication, live Mac bundle replacement, credential changes or personal data migration was performed. Pending private credential setup below still applies.
+
+
+### Learning folder added — December 2
+
+Owner requested tutorials and introductions for unfamiliar project techniques and concepts. Added education/ with a beginner reading map, thirteen project-specific lessons, a basic code-reading companion, an English/Chinese technical glossary and isolated practice exercises. Topics include editor/terminal/AI access, Git versus note sync, web tooling, origins/APIs, databases/transactions, offline retries/conflicts, OAuth/least privilege, hosting roles, recovery, verification, calendar conventions and accessible UI. The executable database exercise uses SQLite :memory: only. Root README links the guide. This documentation work does not complete or cancel the pending private-credential handoff below; no secret entry, cloud migration or deployment is implied.
+
 ### Free Cloudflare/GitHub registration and isolated cloud schema — December 2
 
 Owner supplied newly signed-in Cloudflare account (GitHub signup). Verified Workers Free ($0), created calendar182-sync at https://calendar182-sync.ruixing-shi3.workers.dev, and deployed the tested single-file Worker. Fixed two harmless dashboard type-definition diagnostics (TextDecoder ignoreBOM option and default query injection field), reran all six backend groups and local workerd checks. Dashboard reports no problems. Runtime compatibility is pinned to 2026-06-16 in dashboard/local config/checker. Six public variables saved; no secrets installed. Public HTTPS health returned the expected guarded 503, GitHub sign-in not configured.
