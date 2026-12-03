@@ -11,6 +11,7 @@ export function Education(){
  function open(next:string){setPath(next);requestAnimationFrame(()=>{article.current?.focus();article.current?.scrollIntoView({block:'start'})})}
  return <div className="education">
  <p>Learn how this project works, from your first Git commit to storage, synchronization and account security.</p>
+ <p><a className="button-link" href={'https://shrg182.github.io/reader-notes/#'+new URLSearchParams({learn:'calendar182',lesson:path.slice('../education/'.length)}).toString()} target="_blank" rel="noopener noreferrer">Open in reader_notes</a></p><p>Your highlights, underlines and annotations are saved in your personal Reader Notes edition. The published lesson stays unchanged.</p>
  <nav aria-label="Learning resources"><button onClick={()=>open('../education/README.md')}>Learning guide</button><button onClick={()=>open('../education/glossary.md')}>Glossary · 词汇表</button><button onClick={()=>open('../education/practice/README.md')}>Practice</button></nav>
  <article ref={article} tabIndex={-1} aria-label="Tutorial" className="lesson"><Markdown skipHtml remarkPlugins={[remarkGfm]} components={{
   h1:({children})=><h3>{children}</h3>,

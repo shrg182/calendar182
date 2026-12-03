@@ -4,6 +4,13 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 
 ## Current stopping point — read first
 
+### Reader Notes education bridge — December 3
+
+Owner approved the first stage: maintain lessons in Calendar, add a Reader Notes tutorial collection using its existing rich editor, and link each Calendar lesson to its personal reading edition. Calendar's Pages build generates a public, credential-free catalog from education/*.md, with stable lesson identity and content-version source IDs (personal Reader document UUIDs remain separate). Reader Notes prepares personal copies only on explicit Add study copy / Add missing lessons; source changes offer a new edition and never overwrite annotations. Private reading editions use existing Reader Notes account storage/backups, separate from Calendar's SQLite Cloud. No schema, credentials, sharing or account-permission changes. Calendar's Education itself remains read-only in this stage.
+
+Prepared Reader changes in /tmp/calendar182-reader-integration and applied only the named integration files to reader-notes after filesystem approval. Preserve its unrelated untracked notes, output and tmp directories. Verify and apply only the named integration files. Local integration checks cover actual highlights, underlines and private notes, reload/reopen, full 17-lesson import, duplicate/source-update protection, offline catalog, and narrow layouts. Reader's model/database tests passed; an extra test covers independent personal IDs across libraries/accounts.
+
+
 
 ### Calendar navigation fine-tuning — December 2
 

@@ -45,3 +45,7 @@ The isolated build also supports offline reopening and safe waiting updates on s
 ### Profile and learning
 
 Open **Profile** for Account, Settings, Backups & data, Help, Education and About. Profile also works without signing in, as **This device**. Note search, Save and Today stay on the calendar; connected builds retain Sync now near the calendar. Education includes the bundled lessons, glossary and practice guide from `education/`; a build does not publish these changes automatically.
+
+### Study tutorials in Reader Notes
+
+Education offers **Open in reader_notes** for the current lesson. Reader Notes adds personal study copies to **Courses & Technical Learning → Calendar182 · Tutorials & Education**, using its existing annotation editor. Lessons stay maintained here; private highlights/comments stay in the Reader Notes library. Source updates create separate editions rather than overwriting annotated copies. The Pages build publishes `education-reader/catalog.json`; it contains only the public Markdown lessons.

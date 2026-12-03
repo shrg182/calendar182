@@ -20,9 +20,9 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   }
   await open('Settings');await page.getByLabel('Calculation time zone',{exact:true}).fill('Asia/Shanghai');
   await open('Backups & data');assert.equal(await page.getByLabel('Import notes backup',{exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Export Shensha settings',exact:true}).isDisabled(),true);
-  await open('Education');const article=page.getByRole('article',{name:'Tutorial'});
+  await open('Education');const readerLink=page.getByRole('link',{name:'Open in reader_notes',exact:true});assert.equal(new URL(await readerLink.getAttribute('href')).hash,'#learn=calendar182&lesson=README.md');const article=page.getByRole('article',{name:'Tutorial'});
   await article.getByRole('link',{name:'1. The project map',exact:true}).click();
-  await article.getByRole('heading',{name:/The project map/}).waitFor();
+  await article.getByRole('heading',{name:/The project map/}).waitFor();assert.equal(new URL(await readerLink.getAttribute('href')).hash,'#learn=calendar182&lesson=01-project-map.md');
   assert.equal(await article.evaluate(el=>document.activeElement===el),true);
   await page.getByRole('button',{name:'Glossary · 词汇表',exact:true}).click();await article.getByRole('heading',{name:/Glossary/i}).first().waitFor();
   await page.getByRole('button',{name:'Practice',exact:true}).click();await article.getByRole('heading',{name:/Practice/i}).first().waitFor();
