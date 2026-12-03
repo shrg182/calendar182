@@ -34,7 +34,7 @@ The application and Git repository root is `calendar182/`. Run development comma
 
 ## Isolated GitHub-login cloud preview
 
-A separately built GitHub-login + SQLite Cloud preview is prepared on the `github-sqlitecloud-preview` branch. It uses a small Cloudflare Worker for private login/sync logic. The free Worker, GitHub OAuth app and isolated cloud schema are prepared. Private credential setup and hosted end-to-end acceptance remain unfinished; no personal notes have been migrated. The normal build and public deployment stay local-only. See [setup and acceptance](docs/GITHUB_SQLITECLOUD_SETUP.md).
+An owner-only GitHub-login + SQLite Cloud preview is published at https://shrg182.github.io/calendar182/cloud/, reached from Profile → Account → Open cloud calendar. It uses a Cloudflare Worker for private login/sync logic. Live owner sign-in, server-accepted note updates/deletion/history, settings and normal sign-out passed. Physical independent-device acceptance and cloud recovery remain pending; no personal notes have been migrated. `npm run build:pages` publishes both separate workspaces. The main calendar retains browser-local notes. See [setup and acceptance](docs/GITHUB_SQLITECLOUD_SETUP.md).
 
 ## Isolated computer-sync test
 

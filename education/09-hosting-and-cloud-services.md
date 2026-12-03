@@ -29,7 +29,7 @@ A **build artifact** is the generated output ready to distribute. **Deployment**
 
 Our [`wrangler.toml`](../prototype/sqlitecloud/wrangler.toml) records non-secret Worker settings. Its **compatibility date** chooses Cloudflare runtime behavior; it is not a promise to stop security updates or a statement of the app's release date.
 
-The cloud UI is opt-in through the separate build script and [`src/main.tsx`](../src/main.tsx). Creating the Worker did not change the existing Pages workflow into a cloud-enabled frontend deployment.
+The cloud UI is opt-in through Profile → Account → Open cloud calendar. The [`Pages build script`](../tools/build_pages.mjs) now builds both the local calendar and the separate `/cloud/` workspace. Creating the Worker alone did not activate this; the deployment workflow also had to publish the cloud frontend. [`src/main.tsx`](../src/main.tsx) selects the matching workspace for each build.
 
 ## A shared login provider does not join databases
 

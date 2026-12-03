@@ -6,6 +6,7 @@ import {ComputerApiError,syncComputer} from './computerSync'
 import {ComputerStorageContext} from './computerStorageContext'
 import {configureCloudStorage,notifySessionChanged,readComputerSyncEnabled,subscribeNoteChanges,writeComputerSyncEnabled} from './notes'
 import {withComputerLock} from './computerLock'
+const deviceCalendarUrl=import.meta.env.BASE_URL.endsWith('/cloud/')?'../':'./'
 
 export function CloudStaging(){
  const [setup]=useState(()=>{try{
@@ -32,7 +33,7 @@ export function CloudStaging(){
   finally{setBusy(false)}
  }
  if(session&&setup.client)return <CloudWorkspace session={session} client={setup.client} base={setup.base} initiallyVerified={verified}/>
- return <main className="app"><section className="panel"><h1>Calendar182 cloud preview</h1><p>Sign in with GitHub to synchronize notes and saved Shensha settings through SQLite Cloud.</p><p>This preview uses a separate workspace. Your existing device and Mac notes are retained; no notes are transferred automatically.</p><button disabled={checking||busy||!setup.client} onClick={()=>void signIn()}>{busy?'Waiting for GitHub…':'Sign in with GitHub'}</button><p role="status">{setup.error||status}</p></section></main>
+ return <main className="app"><section className="panel"><h1>Calendar182 cloud preview</h1><p>Sign in with GitHub to synchronize notes and saved Shensha settings through SQLite Cloud.</p><p>This preview uses a separate workspace. Your existing device and Mac notes are retained; no notes are transferred automatically.</p><button disabled={checking||busy||!setup.client} onClick={()=>void signIn()}>{busy?'Waiting for GitHub…':'Sign in with GitHub'}</button><p role="status">{setup.error||status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p></section></main>
 }
 function CloudWorkspace({session,client,base,initiallyVerified}:{session:CloudSession;client:CloudClient;base:string;initiallyVerified:boolean}){
  const [verified,setVerified]=useState(initiallyVerified),[enabled,setEnabled]=useState<boolean|null>(null),[busy,setBusy]=useState(false),[authBusy,setAuthBusy]=useState(false)
@@ -82,7 +83,7 @@ function CloudWorkspace({session,client,base,initiallyVerified}:{session:CloudSe
   return()=>{active=false;clearTimeout(timer);window.removeEventListener('online',kick);window.removeEventListener('focus',kick);window.removeEventListener('calendar-note-saved',kick);document.removeEventListener('visibilitychange',kick)}
  },[verified,enabled,session,client,wake])
  return <ComputerStorageContext.Provider value={{provider:'sqlitecloud',account:session.account,accountLabel:session.login,signOut:(all)=>void logout(all),enabled:enabled===true,busy:busy||authBusy||enabled===null,syncing:busy,canSync:verified&&!busy&&!authBusy&&enabled===true,syncError:error,syncNow:()=>setWake(n=>n+1),select}}>
-  <aside className="computer-sync" aria-label="Cloud synchronization"><strong>SQLite Cloud preview · {session.login}</strong><p>Cloud notes are separate from your existing Mac and local-only notes. Saved changes synchronize while this page is open.</p><button disabled={busy||authBusy||enabled!==true||!verified} onClick={()=>setWake(n=>n+1)}>Sync now</button>{!verified&&<button disabled={authBusy} onClick={()=>void reconnect()}>Sign in again with GitHub</button>}<p role="status">{status}</p>{error&&<p role="alert">{error}</p>}</aside>
+  <aside className="computer-sync" aria-label="Cloud synchronization"><strong>SQLite Cloud preview · {session.login}</strong><p>Cloud notes are separate from your existing Mac and local-only notes. Saved changes synchronize while this page is open.</p><button disabled={busy||authBusy||enabled!==true||!verified} onClick={()=>setWake(n=>n+1)}>Sync now</button>{!verified&&<button disabled={authBusy} onClick={()=>void reconnect()}>Sign in again with GitHub</button>}<p role="status">{status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p>{error&&<p role="alert">{error}</p>}</aside>
   <App/>
  </ComputerStorageContext.Provider>
 }

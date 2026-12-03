@@ -37,7 +37,7 @@ This first edition describes the repository and recorded setup as of **December 
 
 - The ordinary public Pages build keeps notes in that browser.
 - The Mac-hosted build has a separate working computer-sync service.
-- The GitHub-login cloud preview is developed separately. Its Worker, OAuth app and isolated test schema have been prepared; private credential setup and real hosted acceptance remain unfinished.
+- The separate GitHub-login cloud preview is available through Profile → Account → Open cloud calendar. Live owner sign-in, server-accepted note updates/deletion/history, Shensha settings and sign-out have passed. Independent mobile acceptance and cloud backup/recovery work remain; existing Mac/device notes have not been migrated.
 - Existing Mac/iCloud backups do not automatically protect a new cloud database.
 
 An architecture diagram can describe a design before the whole design is operational. A tutorial showing a login flow is not a claim that live login has passed. For the latest operational checkpoint, read [the handoff](../calendar/HANDOFF.md) and [cloud setup](../docs/GITHUB_SQLITECLOUD_SETUP.md). Earlier design/audit documents may describe older implementations; the linked code and current checkpoint take precedence for these lessons.

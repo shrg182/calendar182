@@ -4,6 +4,16 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 
 ## Current stopping point — read first
 
+
+### Hosted cloud preview working — December 2
+
+Owner completed private GitHub secret installation, created calendar182_worker_svc, assigned the restricted calendar182_worker_test role to calendar182_cloud_test.sqlite only, generated its key, and installed SQLITE_CLOUD_API_KEY as a Worker Secret. Confirmed encrypted secret names only. Initial database request failed because the API key had not yet been created; after the owner completed creation/installation, auth/start returned 302. Never use the secret pasted earlier in chat; it was not saved to repository or files.
+
+Published separate cloud workspace via build:pages at /calendar182/cloud/ (initial release b85e423). Owner authorized real GitHub OAuth public-profile-only consent. Live owner login and a second authenticated tab passed. Created/updated a synthetic note; remote SQLite Studio verified two accepted revisions and saved zone UTC. Unsaved first-tab draft survived the second-tab save. Removed the synthetic current note by Save (history retained), restored blank zone, and verified remote count=3, deleted=1, zone empty. Normal logout passed. These tabs shared IndexedDB: physical independent-device acceptance remains pending. Personal data was not migrated. Mac calendar and its backup jobs remain unchanged. See docs/GITHUB_SQLITECLOUD_SETUP.md for current scope and recovery gates.
+
+Added a main Profile → Account cloud entry and a return-to-device-calendar link so owners can reach either separate workspace without losing existing browser notes. 40 app tests, six backend groups, lint/typecheck and dual Pages builds passed. Profile and synthetic cloud browser regressions passed; the local/cloud navigation round-trip regression verifies existing device-only notes survive. The next user step is signing into the cloud URL on mobile with the same GitHub account, then confirming a saved test note travels both ways. Do not claim Mac/Pages datasets are bridged, or migrate owner backups without reviewing/authorizing the concrete transfer.
+
+
 ### Public Profile release authorized — December 2
 
 Owner reviewed the local Profile/Education preview and said it looks good and to proceed. Publishing the ordinary local-only Pages build is now authorized. Source references in Education target main. The cloud login build remains separate; private credential setup and real hosted cloud acceptance are still pending. Published release 27f7480 to main and GitHub Pages. Workflow 47015196426 completed both build and deploy successfully: https://github.com/shrg182/calendar182/actions/runs/47015196426. Live HTML references the same JS/CSS hashes as the locally verified build. A fresh Chrome context passed tests/profile-browser.cjs against https://shrg182.github.io/calendar182/: all six sections, every lesson, focus, 320/390/1280 layouts, note/settings draft retention, import/export guards and a settings download. All browser test notes were invented and stored only in that temporary browser context. Education source links now resolve through published main. The working branch is main; no live Mac service restart or bundle replacement occurred.

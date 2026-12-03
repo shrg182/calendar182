@@ -1,8 +1,30 @@
 # GitHub sign-in and SQLite Cloud preview
 
-Prepared December 2, 2026. Implementation is isolated behind a cloud build flag. No public deployment or personal-data migration has occurred. The existing Mac service and iCloud backup/export schedules remain in use. China connectivity is deferred.
+Updated December 2, 2026. The separate cloud workspace is published at https://shrg182.github.io/calendar182/cloud/. The main calendar remains browser-local and links to the cloud workspace from Profile → Account. No personal-data migration has occurred. The existing Mac service and iCloud backup/export schedules remain in use. China connectivity is deferred.
 
 ## Hosted setup checkpoint — December 2
+
+
+### Current live acceptance — supersedes the preparation details below
+
+Both private Worker secrets were installed by the owner and verified by name/type only. A dedicated `calendar182_worker_svc` user has only `calendar182_worker_test`, scoped to all tables in `calendar182_cloud_test.sqlite`. Its private API key is stored as the Worker secret `SQLITE_CLOUD_API_KEY`; the admin API key is not used. Invocation logging remains excluded. `/health` returns configured:true but deliberately reports storageVerified:false; actual `/auth/start` succeeded with HTTP 302 after the correct database key was installed.
+
+Owner authorized Calendar182 on GitHub, with public-profile access only and no repository/email scope. Actual sign-in and a second separately authenticated tab succeeded as the allowed owner. A temporary note was created and updated in the live cloud app. The first tab retained its unsaved draft while the second saved an update. SQLite Cloud Studio independently verified two accepted note revisions and saved Shensha zone UTC. Cleanup used ordinary app Save to retain a deletion marker/history and restored the zone to blank; a final read-only server query verified three retained note versions, deleted=1 and an empty zone. Normal sign-out returned the tested session to the login screen. No personal notes, Mac service data, or other databases were changed. The two tabs share browser storage; this is not an independent-device synchronization claim. Physical phone acceptance remains required.
+
+`npm run build:pages` builds the ordinary calendar at the existing root and a separate cloud app under `dist/cloud`. Pages deploys both. The cloud service worker's scope is `/calendar182/cloud/`; it does not control the main local calendar. Private secrets never enter either artifact. The cloud entry is owner-only preview access; production migration still requires the recovery gate below. No provider backup/independent export restore, physical mobile or real denied-second-GitHub-identity test has been claimed. Local automated tests cover isolation, offline replay, expiry, immutable retries, settings CAS and portable restoration.
+
+
+### Using the cloud preview on iMac and phone
+
+1. Open https://shrg182.github.io/calendar182/cloud/ on both devices, or follow Profile → Account → Open cloud calendar from the main site.
+2. Sign in with the same allowed GitHub account (`shrg182`). Login to the SQLite Cloud management dashboard is not needed on the phone.
+3. Create a short test note on a previously empty date and Save. Leave both pages open. The other page should receive saved changes automatically, normally on its next foreground sync (idle polling is about 15 seconds); Sync now can request an immediate check.
+4. Edit/Save on the phone and verify the iMac receives it. Unsaved drafts remain private to their tab; resolve/save deliberately if a remote change arrives while editing.
+5. Keep using the existing Mac calendar for original personal notes until the migration/recovery gate is completed. The cloud test note may be deleted using clear-and-Save, preserving history. Do not clear browser data as a refresh step.
+
+Cloud sessions currently expire after one hour; use Sign in again with GitHub to resume under the same identity. The cloud workspace supports offline local saves/queued upload, but the physical phone's offline reopen behavior still needs acceptance. The existing Mac iCloud backup jobs do not protect this separate cloud dataset.
+
+### Earlier preparation record (historical)
 
 - Cloudflare account: `d0ba50466ca0d3b5fdc51b25d4f43b51`; current plan Workers Free ($0), verified in dashboard.
 - Worker: https://calendar182-sync.ruixing-shi3.workers.dev ; corrected code deployed with no editor diagnostics, compatibility date `2026-06-16` (same feature set available in the tested local runtime). Six public runtime variables are saved and match `wrangler.toml`.

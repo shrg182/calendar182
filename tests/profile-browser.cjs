@@ -12,6 +12,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const nav=page.getByRole('navigation',{name:'Profile sections'});
   const open=async name=>nav.getByRole('button',{name,exact:true}).click();
   await page.getByRole('region',{name:'Account',exact:true}).getByText('This device · No account required.').waitFor();
+  assert.equal(await page.getByRole('link',{name:'Open cloud calendar',exact:true}).getAttribute('href'),'/calendar182/cloud/');
   for(const name of ['Account','Settings','Backups & data','Help','Education','About']){
    await open(name);await page.getByRole('region',{name,exact:true}).waitFor();
    assert.equal(await nav.getByRole('button',{name,exact:true}).getAttribute('aria-current'),'page');
