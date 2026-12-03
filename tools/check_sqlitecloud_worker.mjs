@@ -10,7 +10,7 @@ const h = fixture(null);
 const bearer = 'a'.repeat(64), epoch = h.db.prepare("SELECT value FROM c182_meta WHERE key='epoch'").get().value;
 h.db.prepare('INSERT INTO c182_sessions VALUES (?,?,?,?)').run(await digest(bearer), 'github-101', 'user-101', Math.floor(Date.now() / 1000) + 3600);
 const env = {...h.env, SQLITE_CLOUD_GATEWAY: 'https://synthetic.zone.gateway.sqlite.cloud', SQLITE_CLOUD_DATABASE: 'calendar182_cloud_test.sqlite', SQLITE_CLOUD_API_KEY: 'synthetic-key-only'};
-const mf = new Miniflare({modules: true, script: readFileSync(new URL('../prototype/sqlitecloud/.wrangler/worker.js', import.meta.url), 'utf8'), compatibilityDate: '2026-07-01', bindings: env,
+const mf = new Miniflare({modules: true, script: readFileSync(new URL('../prototype/sqlitecloud/.wrangler/worker.js', import.meta.url), 'utf8'), compatibilityDate: '2026-06-16', bindings: env,
   outboundService: async request => {
     assert.equal(request.url, env.SQLITE_CLOUD_GATEWAY + '/v2/weblite/sql');
     assert.equal(request.headers.get('Authorization'), 'Bearer synthetic-key-only');

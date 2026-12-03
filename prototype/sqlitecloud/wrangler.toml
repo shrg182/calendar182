@@ -1,14 +1,15 @@
 name = "calendar182-sync"
 main = "worker.mjs"
-compatibility_date = "2026-07-01"
+account_id = "d0ba50466ca0d3b5fdc51b25d4f43b51"
+compatibility_date = "2026-06-16"
 workers_dev = true
 
 # No paid services or database bindings. SQLite Cloud holds the data.
-# Complete these public values after the free Worker address is reserved.
+# Public values match the owner's registered free Worker and GitHub OAuth app.
 [vars]
 CLIENT_URL = "https://shrg182.github.io/calendar182/"
-BACKEND_URL = "https://REPLACE-WITH-YOUR-WORKER.workers.dev"
-GITHUB_CLIENT_ID = "REPLACE-WITH-GITHUB-OAUTH-CLIENT-ID"
+BACKEND_URL = "https://calendar182-sync.ruixing-shi3.workers.dev"
+GITHUB_CLIENT_ID = "Ov23liJ2ok9lyh7jSY72"
 ALLOWED_GITHUB_IDS = "30032890"
 SQLITE_CLOUD_GATEWAY = "https://cpoixs1gok.g4.gateway.sqlite.cloud"
 SQLITE_CLOUD_DATABASE = "calendar182_cloud_test.sqlite"
@@ -16,3 +17,8 @@ SQLITE_CLOUD_DATABASE = "calendar182_cloud_test.sqlite"
 # Set privately using Wrangler/dashboard secrets, never VITE_ variables:
 # GITHUB_CLIENT_SECRET
 # SQLITE_CLOUD_API_KEY (least-privileged key for this test DB only)
+
+# Owner approved excluding invocation URLs before enabling GitHub login.
+[observability.logs]
+enabled = true
+invocation_logs = false

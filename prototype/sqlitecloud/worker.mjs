@@ -62,7 +62,7 @@ export async function readJson(request, maximum = 150000) {
   const bytes = new Uint8Array(size); let at = 0;
   for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.byteLength; }
   try {
-    const value = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+    const value = JSON.parse(new TextDecoder('utf-8', {fatal: true, ignoreBOM: false}).decode(bytes));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error();
     return value;
   } catch { fail(400, 'Invalid JSON.'); }
@@ -87,7 +87,7 @@ function canonical(value) {
   return value;
 }
 // Dependencies are injectable only by the local test runner, never from request data.
-export function createService({query: injectedQuery, fetcher = fetch, now = () => Date.now()} = {}) {
+export function createService({query: injectedQuery = undefined, fetcher = fetch, now = () => Date.now()} = {}) {
   return {async fetch(request, env) {
     let cfg;
     const headers = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Vary': 'Origin'};
