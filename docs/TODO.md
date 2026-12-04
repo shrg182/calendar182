@@ -1,5 +1,11 @@
 # Calendar182 todo list
 
+## SQLite Cloud inactivity and wake-up
+
+Added: 2026-12-04. Status: deferred for future consideration. The owner will manually use **Wake Up Project** in SQLite Cloud when the free project is paused after 12 hours of inactivity. No automatic keep-alive or wake-up schedule is enabled.
+
+- [ ] Evaluate optional scheduled activity or automatic wake-up for the free SQLite Cloud project. Verify the provider's policy, which requests count as activity, and whether a supported API can resume an already paused project. Consider a small Cloudflare scheduled query with a margin below 12 hours only if supported; review free quotas and failure handling before implementation. Keep credentials private and avoid downloading the full notes collection for an activity check.
+
 ## Current priority — GitHub Pages and SQLite Cloud
 
 December 2 implementation: GitHub-login cloud preview and Cloudflare Worker prepared locally, using synthetic test data. Owner chose free Cloudflare setup and has no account yet. See [setup/acceptance](GITHUB_SQLITECLOUD_SETUP.md). Next: owner signs into a free Cloudflare account, then configure the reviewed GitHub OAuth app and isolated database/key, complete hosted acceptance, and only then review publication/migration. China access is deferred, not a blocker. Existing Mac sync/iCloud exports remain active.
