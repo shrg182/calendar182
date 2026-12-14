@@ -117,9 +117,9 @@ The regular local workspace at port 8770 is not a copy of your everyday SQLite C
 - [x] Confirm those corrections are completed before saving the checkpoint.
 - [x] Review the code changes and documentation; exclude credentials, personal data, and temporary test artifacts.
 - [x] Confirm relevant unit, backend, browser, lint, typecheck, and build checks pass for the final changes.
-- [ ] Create a Git commit describing the accepted local milestone and record its commit ID below.
+- [x] Create a Git commit describing the accepted local milestone and record its commit ID below.
 
-Commit ID: pending creation of the accepted checkpoint.
+Commit ID: `90d8fbba5982309702bfd1a29c6e4c0b65b5c751` — Add dedicated Shensha settings and isolated test profile checkpoint.
 
 Final checks on December 14: 46 unit tests, seven backend tests, lint, TypeScript, production build, and isolated browser tests for the test profile, date pillars, and backup download/import passed. Existing historical drafts and the generated reference PDF are excluded from this checkpoint.
 
