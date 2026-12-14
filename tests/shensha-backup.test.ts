@@ -14,3 +14,17 @@ test('Shensha import rejects other backups, invalid settings, future versions an
 test('legacy settings with no birth fields remain importable without losing targets',()=>{
  const data=createShenshaBackup(emptySettings());const {birth,...legacy}=data.settings;assert.deepEqual(parseShenshaBackup(JSON.stringify({...data,settings:legacy})).settings.birth,birth)
 })
+
+test('custom names persist through backup and validation without changing legacy settings',async()=>{
+ const {emptySettings,validateSettings,shenshaName}=await import('../src/shensha.ts')
+ const settings=emptySettings();settings.selections.custom1={enabled:false,targets:['甲子'],name:'  我的贵人  ',origin:'ming'}
+ const saved=validateSettings(settings)
+ assert.equal(saved.selections.custom1.name,'我的贵人');assert.equal(shenshaName('custom1',saved),'我的贵人')
+ const restored=parseShenshaBackup(JSON.stringify(createShenshaBackup(saved))).settings
+ assert.deepEqual(restored,saved);assert.equal(restored.selections.custom1.enabled,false)
+ assert.equal(shenshaName('custom2',restored),'②')
+ settings.selections.custom1.name='';assert.equal(validateSettings(settings).selections.custom1.name,undefined)
+ settings.selections.custom1.name='x'.repeat(41);assert.throws(()=>validateSettings(settings))
+ settings.selections.custom1.name='bad\nname';assert.throws(()=>validateSettings(settings))
+ settings.selections.custom1.name='<b>贵人</b>';assert.equal(shenshaName('custom1',validateSettings(settings)),'<b>贵人</b>')
+})

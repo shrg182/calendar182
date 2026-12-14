@@ -110,3 +110,20 @@ test('SQLite REST adapter binds parameters, excludes metadata and never exposes 
   const broken = sqliteQuery(env, async () => new Response('secret diagnostic', {status: 500}));
   await assert.rejects(broken('SELECT 1'), error => error.status === 503 && !error.message.includes('secret'));
 });
+
+test('one synthetic authenticated test identity initializes independently of the owner and survives reauthentication',async t=>{
+ const {initializeShensha}=await import('../../src/fourPillarShensha.ts');
+ const h=fixture(t),owner=await h.login(),tester=await h.login(202);
+ const original=emptySettings();original.zone='America/Detroit';
+ const save=async (session,id,settings)=>json(await h.request('/api/shensha',{epoch:session.epoch,operation:{id,base:0,settings}},session.token));
+ assert.equal((await save(owner,'owner-settings-000001',original)).body.accepted,true);
+ const inputs=emptySettings();inputs.birth={year:'癸未',month:'壬戌',day:'丁酉',hour:''};inputs.xun='甲戌';
+ const initialized=initializeShensha(inputs);
+ assert.equal((await save(tester,'tester-settings-000001',initialized)).body.accepted,true);
+ const state=async session=>(await json(await h.request('/api/shensha',undefined,session.token))).body;
+ assert.deepEqual((await state(owner)).settings,original);
+ assert.deepEqual((await state(tester)).settings.selections.tianyi,{enabled:true,targets:['酉'],origin:'ming'});
+ h.advance(3601);assert.equal((await h.request('/api/shensha',undefined,tester.token)).status,401);
+ const reauthenticated=await h.login(202);assert.deepEqual((await state(reauthenticated)).settings,initialized);
+ const signedOwner=await h.login();assert.deepEqual((await state(signedOwner)).settings,original);
+});

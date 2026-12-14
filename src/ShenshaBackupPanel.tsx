@@ -3,7 +3,7 @@ import type {useShensha} from './useShensha'
 import {items,originLabels,birthScopes} from './shensha'
 import {createShenshaBackup,parseShenshaBackup} from './shenshaBackup'
 type Preview=ReturnType<typeof parseShenshaBackup>&{expected:string;current:ReturnType<typeof createShenshaBackup>['settings']}
-export function ShenshaBackupPanel({model}:{model:ReturnType<typeof useShensha>}){
+export function ShenshaBackupPanel({model,exportOnly=false}:{model:ReturnType<typeof useShensha>;exportOnly?:boolean}){
  const [preview,setPreview]=useState<Preview|null>(null),[error,setError]=useState(''),[reading,setReading]=useState(false),[message,setMessage]=useState('')
  const sequence=useRef(0)
  function exportSettings(){setError('');setMessage('');try{
@@ -16,8 +16,9 @@ export function ShenshaBackupPanel({model}:{model:ReturnType<typeof useShensha>}
   finally{if(request===sequence.current)setReading(false)}
  }
  const changed=preview?items.filter(([id])=>JSON.stringify(preview.current.selections[id])!==JSON.stringify(preview.settings.selections[id])):[]
- const describe=(rule:Preview['settings']['selections'][typeof items[number][0]])=>`${rule.enabled?'On':'Off'} · ${rule.targets.join('、')||'No targets'} · ${originLabels[rule.origin||'unclassified']}${rule.effect?' · '+rule.effect:''}`
+ const describe=(rule:Preview['settings']['selections'][typeof items[number][0]])=>`${rule.name?'Name: '+rule.name+' · ':''}${rule.enabled?'On':'Off'} · ${rule.targets.join('、')||'No targets'} · ${originLabels[rule.origin||'unclassified']}${rule.effect?' · '+rule.effect:''}`
  const stale=preview&&JSON.stringify(model.saved)!==preview.expected
+ if(exportOnly)return <section className="shensha-backup" aria-label="Export Shensha settings"><h3>Export saved Shensha settings</h3><p>Download the settings for this workspace, including custom names and pillar inputs. Notes are not included.</p><button disabled={model.dirty||model.busy||!model.ready} onClick={exportSettings}>Export Shensha settings</button>{model.dirty&&<p>Save or load your selections before exporting.</p>}{error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}</section>
  return <section className="shensha-backup" aria-label="Shensha settings backup"><h3>Shensha settings backup</h3><p>Export saved targets, strengths, custom effects, time zone and retained birth-pillar data. Notes and account credentials are not included. The file can be imported on another device.</p>
  <button disabled={model.dirty||model.busy||!model.ready||reading} onClick={exportSettings}>Export Shensha settings</button>
  <label htmlFor="shensha-import">Import Shensha settings</label><input id="shensha-import" type="file" accept=".json,application/json" disabled={model.dirty||model.busy||!model.ready||reading} onChange={e=>{void choose(e.target.files?.[0]);e.target.value=''}}/>

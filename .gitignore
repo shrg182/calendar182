@@ -36,3 +36,6 @@ prototype/sync/calendar-dist/
 !.dev.vars.example
 .wrangler/
 prototype/sqlitecloud/calendar-dist/
+
+# Private migration archives, never publish
+private-transfer/

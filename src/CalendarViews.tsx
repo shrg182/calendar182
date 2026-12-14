@@ -1,3 +1,4 @@
+import {DatePillarLine} from './DatePillars'
 import {ShenshaPreview} from './ShenshaPreview'
 import {HorizontalCalendar} from './HorizontalCalendar'
 import {useState} from 'react'
@@ -22,7 +23,7 @@ export function CalendarViews({view,date,selected,today,onView,onDate,onMove,onT
   return <button key={dateKey(d)} className={`date ${selected&&dateKey(d)===dateKey(selected)?'selected':''} ${text?'has-note':''}`} aria-label={`${full.format(d)}, ${lunarLabel(d)}${!compact&&text?', has note':''}`} aria-current={dateKey(d)===dateKey(today)?'date':undefined} onClick={()=>onDate(d)}>
    {compact?<span>{d.getDate()}</span>:<>
     <span className="month-date-header"><span className="month-date-number">{d.getDate()}</span><small lang="zh-CN" className={labels.special.length?'special':undefined}>{labels.compact}</small></span>
-    {monthDisplay==='contents'?<span className="month-cell-body">{text&&<span className="month-note">{text}</span>}<ShenshaPreview date={d} settings={settings} month/></span>:text&&<span className="month-note-dot" aria-hidden="true">•</span>}
+    {monthDisplay==='contents'?<span className="month-cell-body"><DatePillarLine date={d} zone={settings.zone}/>{text&&<span className="month-note">{text}</span>}<ShenshaPreview date={d} settings={settings} month/></span>:text&&<span className="month-note-dot" aria-hidden="true">•</span>}
    </>}
   </button>
  })}</div></>}

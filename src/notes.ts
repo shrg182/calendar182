@@ -5,6 +5,11 @@ let database: Promise<IDBDatabase>|undefined
 let databaseName='calendar182.notes.v1'
 let staging=false
 let cloudAccount:string|null=null
+export function configureLocalTestStorage(){
+ const name='calendar182.test-profile-01.v1'
+ if(database&&databaseName!==name)throw Error('Reload before changing workspaces. Existing notes are retained.')
+ databaseName=name;staging=false;cloudAccount=null
+}
 export function storageScope(){return databaseName}
 export function subscribeNoteChanges(listener:(kind:StorageChange,external:boolean)=>void){return subscribeStorage(databaseName,listener)}
 export function notifySessionChanged(){notifyStorage(databaseName,'session')}

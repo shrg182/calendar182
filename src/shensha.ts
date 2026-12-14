@@ -10,12 +10,13 @@ export const items=[
  ['custom1','自定义①','custom'],['custom2','自定义②','custom'],['custom3','自定义③','custom'],
 ] as const
 export type ItemId=typeof items[number][0]
-export type Selections=Record<ItemId,{enabled:boolean;targets:string[];origin?:'ming'|'yun'|'unclassified';effect?:'positive'|'negative'|'neutral'}>
+export type Selections=Record<ItemId,{enabled:boolean;targets:string[];name?:string;origin?:'ming'|'yun'|'unclassified';effect?:'positive'|'negative'|'neutral'}>
+export function shenshaName(id:ItemId,settings:ShenshaSettings){if(id.startsWith('custom'))return settings.selections[id].name?.trim()||({'custom1':'①','custom2':'②','custom3':'③'} as Record<string,string>)[id];return items.find(item=>item[0]===id)![1]}
 export function effectFor(id:ItemId,settings:ShenshaSettings){if(id==='kongwang')return 'neutral';const kind=items.find(item=>item[0]===id)![2];return kind==='custom'?(settings.selections[id].effect||'unclassified'):kind==='shen'?'positive':'negative'}
 export const strengthLabels={ming:'命',yun:'运',unclassified:'未选'}
 export const birthScopes=['year','month','day','hour'] as const
 export type BirthPillars=Record<typeof birthScopes[number],string>
-export interface ShenshaSettings {version:1;zone:string;selections:Selections;birth:BirthPillars}
+export interface ShenshaSettings {version:1;zone:string;selections:Selections;birth:BirthPillars;xun?:string}
 export function classifyTarget(target:string,birth:BirthPillars):'ming'|'yun'|'uncertain'|'unclassified'{
  const known=birthScopes.map(scope=>birth[scope]).filter(Boolean)
  if(known.some(pillar=>target.length===2?pillar===target:stems.includes(target)?pillar[0]===target:pillar[1]===target))return 'ming'
@@ -43,13 +44,15 @@ export function validateSettings(raw:unknown):ShenshaSettings{
  // Missing birth fields are valid legacy settings; preserve existing selections.
  if(value.birth!==undefined){
   if(!value.birth||typeof value.birth!=='object')throw Error('Invalid birth pillars.')
-  for(const scope of birthScopes){const pillar=value.birth[scope];if(typeof pillar!=='string'||(pillar!==''&&!pairs.includes(pillar)))throw Error('Choose valid birth pillars.');result.birth[scope]=pillar}
+  for(const scope of birthScopes){const pillar=value.birth[scope];if(typeof pillar!=='string'||(pillar!==''&&(pillar.length!==2||!stems.includes(pillar[0])||!branches.includes(pillar[1]))))throw Error('Choose both a stem and a branch for each entered pillar, or leave both blank.');result.birth[scope]=pillar}
  }
+ if(value.xun!==undefined){if(!['','甲子','甲戌','甲申','甲午','甲辰','甲寅'].includes(value.xun))throw Error('Choose a valid 旬.');result.xun=value.xun}
  for(const [id] of items){const entry=value.selections[id]
   if(!entry||typeof entry.enabled!=='boolean'||!Array.isArray(entry.targets)||entry.targets.length>82||entry.targets.some(t=>typeof t!=='string'||!targetsFor(id).includes(t))||(entry.enabled&&!entry.targets.length))throw Error(`Choose valid targets for ${id}.`)
+  if(entry.name!==undefined&&(!id.startsWith('custom')||typeof entry.name!=='string'||entry.name.length>40||[...entry.name].some(char=>char.charCodeAt(0)<32||char.charCodeAt(0)===127)))throw Error('Custom names must be at most 40 characters without control characters.');
   if(entry.origin!==undefined&&!['ming','yun','unclassified'].includes(entry.origin))throw Error('Choose 命 or 运, or leave not chosen.');
   if(entry.effect!==undefined&&!['positive','negative','neutral'].includes(entry.effect))throw Error('Choose a valid effect.');
-  result.selections[id]={...(entry.effect?{effect:entry.effect}:{}),enabled:entry.enabled,targets:[...new Set(entry.targets)],...(entry.origin?{origin:entry.origin}:{})}
+  result.selections[id]={...(entry.name?.trim()?{name:entry.name.trim()}:{}),...(entry.effect?{effect:entry.effect}:{}),enabled:entry.enabled,targets:[...new Set(entry.targets)],...(entry.origin?{origin:entry.origin}:{})}
  }
  return result
 }

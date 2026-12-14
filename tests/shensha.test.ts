@@ -77,7 +77,8 @@ test('birth targets classify independently, with exact pair matching and incompl
  assert.deepEqual(encounteredTargets('甲子','custom1',s).map(t=>t.origin),['unclassified','unclassified','unclassified'])
  const {birth,...legacy}=s;assert.deepEqual(validateSettings(legacy).birth,emptySettings().birth)
  assert.deepEqual(validateSettings(legacy).selections,s.selections)
- assert.throws(()=>validateSettings({...s,birth:{...birth,hour:'甲丑'}}))
+ assert.equal(validateSettings({...s,birth:{...birth,hour:'甲丑'}}).birth.hour,'甲丑')
+ assert.throws(()=>validateSettings({...s,birth:{...birth,hour:'甲?' }}))
 })
 
 test('manual strength applies to every target and overrides preserved birth data',()=>{const s=emptySettings();s.birth.year='甲子';s.selections.custom1={enabled:true,targets:['甲','子'],origin:'yun'};assert.deepEqual(encounteredTargets('甲子','custom1',s).map(t=>t.origin),['yun','yun']);assert.deepEqual(validateSettings(s).birth,s.birth);assert.equal(validateSettings(s).selections.custom1.origin,'yun');assert.throws(()=>validateSettings({...s,selections:{...s.selections,custom1:{...s.selections.custom1,origin:'invalid'}}}))})

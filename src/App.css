@@ -145,3 +145,42 @@ main{padding-top:20px}.settings-title{font-size:28px}.date small{white-space:nor
 
 /* Keep the complete week period and year readable on narrow screens. */
 .horizontal-week .horizontal-toolbar{flex-wrap:wrap!important;row-gap:10px}.horizontal-week .horizontal-toolbar h2{flex:1 1 220px;line-height:1.5}.horizontal-week .horizontal-toolbar .navigation{margin-left:auto}
+
+/* Dedicated Shensha page and one isolated fictional workspace. */
+.shensha-settings-page .shensha-settings{margin:0;padding:0;border:0}
+.four-pillar-inputs{min-width:0;border:1px solid #d9e3da;border-radius:10px;padding:14px;margin:16px 0}
+.pillar-input-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.pillar-input-row label{display:flex;align-items:center;gap:6px}
+.four-pillar-inputs select{min-height:44px;max-width:100%;font:inherit;font-size:16px;border:1px solid #bac9bf;border-radius:8px;padding:8px}
+.four-pillar-inputs>button{margin:8px 8px 8px 0}
+.shensha-admin-review{margin-top:16px;padding:12px;border:1px solid #d9e3da;border-radius:10px}
+.shensha-admin-review summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:650}
+.test-profile-banner{padding:16px;margin:12px 0;border:1px solid #b5a269;border-radius:10px;background:#f1ead7}
+.test-profile-banner p{margin:8px 0}
+.four-pillar-inputs li{overflow-wrap:anywhere;margin:6px 0}
+
+.shensha-display-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+.shensha-display-controls button[aria-pressed=true]{background:#315547;color:#fff;border-color:#315547}
+.shensha-display-controls small{flex-basis:100%;color:#596953}
+.shensha-choice-pair label:has(input:disabled){opacity:.45;cursor:not-allowed}
+
+.shensha-custom-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.shensha-row-controls .shensha-custom-name{flex:1;width:100%;min-width:0;max-width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px;border:1px solid #bac9bf;border-radius:8px;margin:0}
+
+/* Calendar-date pillars, separate from natal inputs; Clean month cells stay unchanged. */
+.date-pillar-line{display:block;color:#52654e;font-size:12px;line-height:1.5;font-weight:600;letter-spacing:.04em}
+.month-cell-body>.date-pillar-line{padding-bottom:4px;border-bottom:1px solid #e2e8df}
+.week-preview>.date-pillar-line{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8df;font-size:13px}
+.date-pillars{margin:16px 0 20px;padding:12px 14px;border:1px solid #d9e3da;border-radius:10px;background:#f5f8f3}
+.date-pillars h3{margin:0 0 10px;font-size:13px;color:#596953;font-weight:500}
+.date-pillars>div{display:flex;flex-wrap:wrap;gap:12px 28px}
+.date-pillars [data-date-pillar]{display:flex;align-items:center;gap:8px}
+.date-pillars small{color:#596953;font-size:13px}
+.date-pillars strong{font-size:18px;font-weight:600;letter-spacing:.08em}
+@media(max-width:600px){.month-cell-body>.date-pillar-line{font-size:11px;letter-spacing:0}.date-pillars>div{gap:10px 16px}.date-pillars{padding:12px}}
+
+.date-pillar-line{display:flex;flex-wrap:wrap;align-items:center;column-gap:3px;row-gap:1px;letter-spacing:0;font-weight:400;font-size:11px}
+.date-pillar-line>span{white-space:nowrap}
+.date-pillar-line>span:not(:last-child)::after{content:' ·';color:#7b8276}
+.week-preview>.date-pillar-line{font-size:12px}
+@media(max-width:600px){.month-cell-body>.date-pillar-line{font-size:10px;column-gap:2px}}

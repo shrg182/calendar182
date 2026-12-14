@@ -1,4 +1,4 @@
-async function openProfile(page,section='Settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
+async function openProfile(page,section='Shensha settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 // Real browser/app/SQLite protocol; GitHub identity and remote storage are synthetic.
 const assert=require('node:assert/strict');
 const {createServer}=require('node:http');
@@ -59,7 +59,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await a.editor.fill('Updated remote note');await a.page.getByRole('button',{name:'Save',exact:true}).click();
   await peer.page.getByRole('button',{name:'Sync now',exact:true}).click();assert.equal(await peer.editor.inputValue(),'peer private draft');
   // Save a cloud settings change and observe it independently.
-  await openProfile(a.page,'Settings');
+  await openProfile(a.page,'Shensha settings');
   await a.page.getByLabel('Calculation time zone',{exact:true}).fill('America/Detroit');
   const uploadedSettings=a.page.waitForResponse(r=>r.url()===base+'/api/shensha'&&r.request().method()==='POST'&&r.status()===200,{timeout:30000});
   await a.page.getByRole('button',{name:'Save Shensha selections',exact:true}).click();await uploadedSettings;
@@ -82,7 +82,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await new Promise((resolve,reject)=>{const deadline=Date.now()+30000;function check(){if(acceptedOffline())resolve();else if(Date.now()>deadline)reject(Error('Offline edit was not accepted'));else setTimeout(check,50)}check()});
   await a.page.getByRole('complementary',{name:'Cloud synchronization',exact:true}).getByText('Saved notes and Shensha settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
   const rows=h.db.prepare('SELECT text FROM c182_changes WHERE account=? ORDER BY revision DESC').all('github-101');assert.equal(rows[0].text,'offline cloud queue');
-  await openProfile(a.page,'Settings');
+  await openProfile(a.page,'Shensha settings');
   assert.equal(await a.page.getByLabel('Calculation time zone',{exact:true}).inputValue(),'America/Detroit');
   assert.equal(await a.page.getByText('Computer service & backups',{exact:true}).count(),0);
   await openProfile(a.page,'Backups & data');const panel=a.page.locator('.portable-exports');assert.equal(await panel.getByLabel('Enable export reminders',{exact:false}).count(),1);

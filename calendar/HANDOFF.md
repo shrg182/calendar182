@@ -4,6 +4,24 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 
 ## Current stopping point — read first
 
+### selecting order of the earthly branch list for 金舆 - December 9
+
+Stopped during adjusting shensha setting before doing
+ 金舆
+
+**查法：**以日干查四柱地支。
+
+| 日干 | 四柱地支中见到 |
+|---|---|
+| 甲 | 辰 |
+| 乙 | 巳 |
+| 丙、戊 | 未 |
+| 丁、己 | 申 |
+| 庚 | 戌 |
+| 辛 | 亥 |
+| 壬 | 丑 |
+| 癸 | 寅 |
+
 ### Reader Notes education bridge — December 3
 
 Owner approved the first stage: maintain lessons in Calendar, add a Reader Notes tutorial collection using its existing rich editor, and link each Calendar lesson to its personal reading edition. Calendar's Pages build generates a public, credential-free catalog from education/*.md, with stable lesson identity and content-version source IDs (personal Reader document UUIDs remain separate). Reader Notes prepares personal copies only on explicit Add study copy / Add missing lessons; source changes offer a new edition and never overwrite annotations. Private reading editions use existing Reader Notes account storage/backups, separate from Calendar's SQLite Cloud. No schema, credentials, sharing or account-permission changes. Calendar's Education itself remains read-only in this stage.
@@ -998,3 +1016,31 @@ Owner authorized a repository checkpoint, account/security review and isolated b
 On 2026-11-25: 33 TypeScript tests and 73 Python tests passed; Python socket tests required sandbox escalation. Lint, production build and diff whitespace checks passed (existing large-bundle advisory remains). Updated the note browser regression to enter Day before editing; it passed save/reload, draft preservation, injected write failure/retry, export/history and delete/reload at mobile width. Month/Week selection regressions were previously passed after read-only detail changes.
 
 Latest selected-folder snapshot restored separately with exact 81 note-operation / 41 current-record / one settings-operation match; see BACKUP_RECOVERY.md. No live replacement or independent-device download performed. PUBLICATION_SECURITY_REVIEW.md records options and conditional recommendation: Supabase is optional, production synchronized login is still unfinished, and owner account/access scope answers remain pending. Do not infer open registration or Internet exposure. Scheduled exports and automatic pillars/Shensha deferred until after publication.
+
+### December 12 — one-profile Shensha milestone (local only)
+
+Owner approved a dedicated Shensha settings page and starting with one test account rather than twelve. Owner answered that no second GitHub account exists yet. Do not describe the local profile as authenticated or broaden the live allowlist without a specific second identity and review.
+
+Implemented `#shensha-settings`, explicit initialization preview/apply, natal-target-only 命 selections, source-without-hit 运, no-source Off, missing pillars excluded, custom preservation, optional `review=1` admin evidence, display defaults/disabled checkboxes, per-date Day overrides/reset, and `?testProfile=01` separated local storage. Fictional fixture: 癸未、壬戌、丁酉, no hour, independent 甲戌旬. Loading it requires an explicit button; opening/signing in never reruns initialization.
+
+Preview: http://127.0.0.1:8770/?testProfile=01&review=1#shensha-settings, served from `/tmp/calendar182-one-test-preview`. Regular local workspace is not the live owner's cloud account. No source data was imported or migrated. No deployment, provider credentials, registration, or live invitations changed.
+
+45 unit and 7 Worker tests pass, including new authenticated simulated-identity isolation/expiry coverage. New `tests/one-profile-browser.cjs` passed initialization, editor save/reload, isolated notes/settings, display defaults/day overrides/reset, admin visibility and mobile widths. Lint/typecheck/build pass. Existing broad browser scripts now navigate to Shensha settings when editing those settings. See `docs/ONE_TEST_ACCOUNT.md` for review and remaining live second-account acceptance. Health Calendar's 羊刃 N+T count display is not ported in this milestone.
+
+The existing full Shensha browser regression subsequently passed. Its test navigation was updated for the dedicated page; synthetic swipes now include their trailing click, and the note-save assertion uses the current “Saved.” UI message.
+
+### December 13 — local profile acceptance and custom names
+
+Owner reports Test profile 01 works as expected. Subsequent local UI refinements: empty pillar/旬 options show blank; item labels omit “Enable”; target pickers/removal remain editable even while an item is unchecked. Saved unchecked items still produce no calendar encounters.
+
+Custom items now accept optional names (40 characters maximum), retained by settings validation, backups and the shared sync payload. Blank names fall back to 自定义①／②／③. Names render as text in day/month/week results, appear in import/conflict descriptions, and are searchable. No automatic enable occurs when typing a name. Initialization preserves custom names/targets. Local build is refreshed at port 8770. Live frontend/Worker deployment is unchanged; live support requires releasing compatible frontend and shared Worker validation together.
+
+### December 13 — calendar-date pillar display
+
+Owner chose to keep Clean unchanged. Added day-pillar lines to With contents month cells and existing week content columns. Day details show year/month/day together in a labeled Calendar pillars block above the note editor. Uses the calendar date and saved calculation zone (year/month solar-term conventions); does not read natal pillars for the display. New `DatePillars.tsx` and `tests/date-pillars-browser.cjs`. Lint/typecheck/build and browser checks passed; inspected phone Month/Week/Day screenshots. Test fixture 2026-10-22 displays 丙午年、戊戌月、己巳日. Port 8770 preview rebuilt; live deployments unchanged.
+
+December 13 follow-up: owner supplied Health Calendar screenshot and approved year · month · day in each Month With contents and Week date cell. Replaced the compact day-only display with `DatePillarLine`, using each date's context and saved calculation zone. Accessible label identifies year/month/day; the three values wrap on narrow phone cells. Clean and the full Day block are unchanged. Updated date-pillar browser check passed and inspected desktop/phone captures. Local port 8770 build refreshed, no deployment.
+
+### December 14 — accepted local checkpoint
+
+Owner reports checklist sections 1–10 and follow-up fixes complete. Week date details now omit the 神煞 block when no visible encounters remain, including when defaults hide all matches. A settings-page export button is available directly under the editor; existing backup/import page is retained. Final checks: 46 unit tests, seven backend tests, lint/typecheck/build, and isolated one-profile/date-pillars/backup browser scripts passed. Checkpoint records local development only: no push, deployment, live invitation, or personal-data migration. Section 12 (real second identity) and section 13 (publication) remain pending.
