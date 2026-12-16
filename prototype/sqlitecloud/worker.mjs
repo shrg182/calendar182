@@ -1,3 +1,4 @@
+import {passwordRoute,appAccountPattern} from './passwordAuth.mjs';
 import {validateSettings} from '../../src/shensha.ts';
 
 const encoder = new TextEncoder();
@@ -114,8 +115,17 @@ export function createService({query: injectedQuery = undefined, fetcher = fetch
         if (rows.length !== 1 || !/^[a-f0-9]{32}$/.test(rows[0].value)) fail(503, 'Cloud schema needs initialization.');
         return rows[0].value;
       };
-      const allowed = account => cfg.ids.includes(account.replace(/^github-/, ''));
+      const allowed = async (account,hash) => {
+        if(/^github-[1-9][0-9]{0,19}$/.test(account))return cfg.ids.includes(account.slice(7));
+        if(env.PASSWORD_LOGIN_ENABLED!=='true'||!appAccountPattern.test(account)||!hash)return false;
+        const rows=await query('SELECT u.account FROM c182_users u JOIN c182_password_sessions s ON s.account=u.account AND s.credential_version=u.credential_version WHERE u.account=? AND u.disabled=0 AND s.hash=? AND s.expires>?',[account,hash,time]);
+        return rows.length===1;
+      };
       const sessionData = async session => ({account: session.account, epoch: await epoch(), login: session.login, expiresAt: new Date(session.expires * 1000).toISOString()});
+      const authContext={request,path:url.pathname,env,query,time,json,fail,digest,randomToken,readJson,sessionData};
+      if(['/auth/options','/auth/register','/auth/password','/auth/recover'].includes(url.pathname)){
+        const response=await passwordRoute(authContext);if(response)return response;
+      }
       if (url.pathname === '/auth/start' && request.method === 'GET') {
         const proof = url.searchParams.get('challenge');
         if (!proofPattern.test(proof || '')) fail(400, 'Login proof required.');
@@ -146,7 +156,7 @@ export function createService({query: injectedQuery = undefined, fetcher = fetch
         const user = await userResponse.json();
         if (!Number.isSafeInteger(user.id) || user.id <= 0 || typeof user.login !== 'string' || !/^[A-Za-z0-9-]{1,39}$/.test(user.login)) fail(401, 'Invalid GitHub identity.');
         const account = `github-${user.id}`;
-        if (!allowed(account)) fail(403, 'This Calendar182 preview is restricted to invited accounts.');
+        if (!await allowed(account)) fail(403, 'This Calendar182 preview is restricted to invited accounts.');
         // Never persist or send the GitHub access token to the calendar browser.
         const handoff = randomToken();
         await query('INSERT INTO c182_handoffs VALUES (?,?,?,?,?)', [await digest(handoff), account, user.login, rows[0].proof, time + 60]);
@@ -160,19 +170,20 @@ export function createService({query: injectedQuery = undefined, fetcher = fetch
         const data = await readJson(request, 2048);
         if (!tokenPattern.test(data.code || '') || !/^[A-Za-z0-9_-]{43,128}$/.test(data.verifier || '')) fail(400, 'Invalid sign-in proof.');
         const rows = await query('DELETE FROM c182_handoffs WHERE hash=? AND proof=? AND expires>? RETURNING account,login', [await digest(data.code), await challenge(data.verifier), time]);
-        if (rows.length !== 1 || !allowed(rows[0].account)) fail(401, 'Sign-in expired. Start again.');
+        if (rows.length !== 1 || !await allowed(rows[0].account)) fail(401, 'Sign-in expired. Start again.');
         const bearer = randomToken(), session = {...rows[0], expires: time + 3600};
         await query('INSERT INTO c182_sessions VALUES (?,?,?,?)', [await digest(bearer), session.account, session.login, session.expires]);
         return json({...await sessionData(session), token: bearer});
       }
       const bearer = request.headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
-      if (!bearer) fail(401, 'Sign in with GitHub to synchronize.');
+      if (!bearer) fail(401, 'Sign in to synchronize.');
       const hash = await digest(bearer);
       const sessions = await query('SELECT account,login,expires FROM c182_sessions WHERE hash=? AND expires>?', [hash, time]);
-      if (sessions.length !== 1 || !allowed(sessions[0].account)) fail(401, 'Sign-in expired. Your local changes are retained.');
+      if (sessions.length !== 1 || !await allowed(sessions[0].account,hash)) fail(401, 'Sign-in expired. Your local changes are retained.');
       const session = sessions[0], account = session.account;
       const expected = request.headers.get('X-Calendar-Account');
       if (expected && expected !== account) fail(401, 'Reconnect the same account. Your local changes are retained.');
+      if(url.pathname==='/api/invitations'){const response=await passwordRoute({...authContext,session});if(response)return response;}
       if (url.pathname === '/api/session' && request.method === 'GET') return json(await sessionData(session));
       if (url.pathname === '/auth/logout' && request.method === 'POST') { await query('DELETE FROM c182_sessions WHERE hash=?', [hash]); return json({signedOut: true}); }
       if (url.pathname === '/auth/logout-all' && request.method === 'POST') { await query('DELETE FROM c182_sessions WHERE account=?', [account]); return json({signedOut: true}); }

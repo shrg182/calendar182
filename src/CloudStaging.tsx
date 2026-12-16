@@ -1,3 +1,5 @@
+import {PasswordLogin} from './PasswordLogin'
+import {InvitationAdmin} from './InvitationAdmin'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import App from './App'
 import {cloudServiceUrl,createCloudClient,githubSignIn} from './cloudClient'
@@ -6,15 +8,17 @@ import {ComputerApiError,syncComputer} from './computerSync'
 import {ComputerStorageContext} from './computerStorageContext'
 import {configureCloudStorage,notifySessionChanged,readComputerSyncEnabled,subscribeNoteChanges,writeComputerSyncEnabled} from './notes'
 import {withComputerLock} from './computerLock'
+const localPasswordPreview=import.meta.env.MODE==='password-preview'
 const deviceCalendarUrl=import.meta.env.BASE_URL.endsWith('/cloud/')?'../':'./'
 
 export function CloudStaging(){
  const [setup]=useState(()=>{try{
-  const base=cloudServiceUrl(import.meta.env.VITE_SQLITE_CLOUD_API||'',import.meta.env.DEV||import.meta.env.MODE==='cloud-test')
+  const base=cloudServiceUrl(import.meta.env.VITE_SQLITE_CLOUD_API||'',import.meta.env.DEV||['cloud-test','password-preview'].includes(import.meta.env.MODE))
   const client=createCloudClient(base,sessionStorage);client.install();return {base,client,error:''}
  }catch{return {base:'',client:null,error:'Cloud sign-in is not configured in this development build.'}}})
  const [session,setSession]=useState<CloudSession|null>(null),[checking,setChecking]=useState(Boolean(setup.client)),[busy,setBusy]=useState(false),[status,setStatus]=useState('Checking cloud session…')
- const [verified,setVerified]=useState(false)
+ const [verified,setVerified]=useState(false),[passwordEnabled,setPasswordEnabled]=useState(false)
+ useEffect(()=>{let active=true;void setup.client?.options().then(value=>{if(active)setPasswordEnabled(value)});return()=>{active=false}},[setup])
  const activate=useCallback((next:CloudSession,confirmed:boolean)=>{configureCloudStorage(next.account,setup.base);setSession(next);setVerified(confirmed)},[setup.base])
  useEffect(()=>{
   let active=true
@@ -22,7 +26,7 @@ export function CloudStaging(){
   setup.client.session().then(next=>{if(active)activate(next,true)}).catch(()=>{
    const remembered=setup.client!.remembered()
    if(active&&remembered)activate(remembered,false)
-   else if(active)setStatus('Sign in with GitHub to open your separate cloud workspace.')
+   else if(active)setStatus('Sign in to open your separate cloud workspace.')
   }).finally(()=>{if(active)setChecking(false)})
   return()=>{active=false}
  },[setup,activate])
@@ -32,10 +36,10 @@ export function CloudStaging(){
   try{activate(await githubSignIn(setup.base,setup.client),true)}catch(error){setStatus(error instanceof Error?error.message:'Sign-in failed.')}
   finally{setBusy(false)}
  }
- if(session&&setup.client)return <CloudWorkspace session={session} client={setup.client} base={setup.base} initiallyVerified={verified}/>
- return <main className="app"><section className="panel"><h1>Calendar182 cloud preview</h1><p>Sign in with GitHub to synchronize notes and saved Shensha settings through SQLite Cloud.</p><p>This preview uses a separate workspace. Your existing device and Mac notes are retained; no notes are transferred automatically.</p><button disabled={checking||busy||!setup.client} onClick={()=>void signIn()}>{busy?'Waiting for GitHub…':'Sign in with GitHub'}</button><p role="status">{setup.error||status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p></section></main>
+ if(session&&setup.client)return <CloudWorkspace session={session} client={setup.client} base={setup.base} initiallyVerified={verified} passwordEnabled={passwordEnabled}/>
+ return <main className="app"><section className="panel"><h1>Calendar182 cloud preview</h1>{localPasswordPreview&&<aside className="test-profile-banner"><strong>Local invitation-login preview · Fictional data only</strong><p>Use a test-only password. This is separate from the live calendar.</p><a href="/local-test-owner">Open local owner test workspace</a></aside>}<p>Sign in to synchronize notes and saved Shensha settings through SQLite Cloud.</p>{passwordEnabled&&setup.client&&<PasswordLogin client={setup.client} onSession={next=>activate(next,true)}/>}<p>This preview uses a separate workspace. Your existing device and Mac notes are retained; no notes are transferred automatically.</p>{!localPasswordPreview&&<button disabled={checking||busy||!setup.client} onClick={()=>void signIn()}>{busy?'Waiting for GitHub…':'Sign in with GitHub'}</button>}<p role="status">{setup.error||status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p></section></main>
 }
-function CloudWorkspace({session,client,base,initiallyVerified}:{session:CloudSession;client:CloudClient;base:string;initiallyVerified:boolean}){
+function CloudWorkspace({session,client,base,initiallyVerified,passwordEnabled}:{session:CloudSession;client:CloudClient;base:string;initiallyVerified:boolean;passwordEnabled:boolean}){
  const [verified,setVerified]=useState(initiallyVerified),[enabled,setEnabled]=useState<boolean|null>(null),[busy,setBusy]=useState(false),[authBusy,setAuthBusy]=useState(false)
  const [error,setError]=useState<string|null>(null),[status,setStatus]=useState(initiallyVerified?'Cloud workspace opened.':'Local cloud copies opened. Sign in again to synchronize.'),[wake,setWake]=useState(0)
  const running=useRef(false),changing=useRef(false)
@@ -83,7 +87,9 @@ function CloudWorkspace({session,client,base,initiallyVerified}:{session:CloudSe
   return()=>{active=false;clearTimeout(timer);window.removeEventListener('online',kick);window.removeEventListener('focus',kick);window.removeEventListener('calendar-note-saved',kick);document.removeEventListener('visibilitychange',kick)}
  },[verified,enabled,session,client,wake])
  return <ComputerStorageContext.Provider value={{provider:'sqlitecloud',account:session.account,accountLabel:session.login,signOut:(all)=>void logout(all),enabled:enabled===true,busy:busy||authBusy||enabled===null,syncing:busy,canSync:verified&&!busy&&!authBusy&&enabled===true,syncError:error,syncNow:()=>setWake(n=>n+1),select}}>
-  <aside className="computer-sync" aria-label="Cloud synchronization"><strong>SQLite Cloud preview · {session.login}</strong><p>Cloud notes are separate from your existing Mac and local-only notes. Saved changes synchronize while this page is open.</p><button disabled={busy||authBusy||enabled!==true||!verified} onClick={()=>setWake(n=>n+1)}>Sync now</button>{!verified&&<button disabled={authBusy} onClick={()=>void reconnect()}>Sign in again with GitHub</button>}<p role="status">{status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p>{error&&<p role="alert">{error}</p>}</aside>
+  {localPasswordPreview&&<aside className="test-profile-banner"><strong>Local development · Fictional accounts only</strong><p>Data is stored in a separate local test database. No live SQLite Cloud or personal calendar data is used.</p></aside>}
+  <aside className="computer-sync" aria-label="Cloud synchronization"><strong>SQLite Cloud preview · {session.login}</strong><p>Cloud notes are separate from your existing Mac and local-only notes. Saved changes synchronize while this page is open.</p><button disabled={busy||authBusy||enabled!==true||!verified} onClick={()=>setWake(n=>n+1)}>Sync now</button>{!verified&&(session.account.startsWith('c182-')?<PasswordLogin client={client} expected={session} onSession={()=>{setVerified(true);setError(null);setWake(n=>n+1);notifySessionChanged()}}/>:<button disabled={authBusy} onClick={()=>void reconnect()}>Sign in again with GitHub</button>)}<p role="status">{status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p>{error&&<p role="alert">{error}</p>}</aside>
+  {passwordEnabled&&verified&&session.account.startsWith('github-')&&<InvitationAdmin client={client}/>}
   <App/>
  </ComputerStorageContext.Provider>
 }

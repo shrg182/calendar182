@@ -1044,3 +1044,17 @@ December 13 follow-up: owner supplied Health Calendar screenshot and approved ye
 ### December 14 — accepted local checkpoint
 
 Owner reports checklist sections 1–10 and follow-up fixes complete. Week date details now omit the 神煞 block when no visible encounters remain, including when defaults hide all matches. A settings-page export button is available directly under the editor; existing backup/import page is retained. Final checks: 46 unit tests, seven backend tests, lint/typecheck/build, and isolated one-profile/date-pillars/backup browser scripts passed. Checkpoint records local development only: no push, deployment, live invitation, or personal-data migration. Section 12 (real second identity) and section 13 (publication) remain pending.
+
+### December 16 — invitation-only password accounts (local, not deployed)
+
+Owner chose direct Calendar182 username/password login for testers; GitHub remains the owner's existing method. Added feature-off-by-default auth routes, explicit GitHub owner role for invitation/recovery issuance, additive `001_password_accounts.sql`, random c182 account namespace, salted PBKDF2-SHA256/600k, one-use/expiring codes, per-IP/username limits and credential-version session/recovery revocation. No email provider, open registration, paid plan, live schema or invitations were changed.
+
+New isolated preview uses port 8781, cloud app build `/tmp/calendar182-password-preview`, local SQLite `/tmp/calendar182-password-local/test.sqlite`, and `tools/password_preview.mjs`. Local-only synthetic owner shortcut `/local-test-owner` is in this harness alone, never the deployable Worker. Use fictional data/test-only passwords. Normal profile preview at port 8770 is separate.
+
+47 unit tests and 16 backend tests pass. Password browser test passed invitation UI, real hash/SQLite registration/login, owner separation, note sync, expiry/reconnect, recovery and responsive layout. Bundled Worker password flow passed native 600k hashing in local workerd. Hosted iteration/CPU/free-tier support is still a release gate: never silently reduce work factor or upgrade plans. Before real testers, review migration/backup, owner IDs, isolated hosted destination and China connectivity. Details/checklist in `docs/INVITED_PASSWORD_LOGIN.md` and checklist section 12.
+
+Final December 16 checks: existing GitHub browser regression passed popup/proof exchange, account separation, two-client sync, offline reopening, queued edits, portable restore and expiry recovery. Password browser regression passed again after the route fix. Local preview `/auth/options` confirms password login enabled on port 8781. The GitHub test now expects the current “Saved.” note status. Returning from the dedicated settings page clears its route fragment before a calendar reload.
+
+### Development branch for reading on other computers
+
+Owner wants code/docs accessible from other computers. Prepare and push `dev/invited-login-preview`, carrying the accepted local milestone plus the invitation-login implementation. Existing workflows deploy Pages only on `main`; this development branch does not trigger that deployment. Do not push `main` or apply a live migration as part of this upload. Personal data, credentials, generated archives/PDF and historical drafts are excluded. See `docs/READ_ON_ANOTHER_COMPUTER.md` for GitHub and clone instructions. Latest local-preview server repair reads missing static files before sending headers and handles 404 without crashing; verified missing-file 404 followed by root 200 and enabled auth options.

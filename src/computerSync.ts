@@ -24,7 +24,7 @@ export async function computerApi(path:string,body?:unknown,account?:string):Pro
 export function parseSession(value:unknown):ComputerSession{
   if(!value||typeof value!=='object')throw new Error('Invalid computer session.')
   const {account,epoch}=value as ComputerSession
-  if(typeof account!=='string'||!(/^(account-[ab]|github-[1-9][0-9]{0,19})$/).test(account)||typeof epoch!=='string'||!epoch.length)throw new Error('Invalid computer session.')
+  if(typeof account!=='string'||!(/^(account-[ab]|github-[1-9][0-9]{0,19}|c182-[a-f0-9]{64})$/).test(account)||typeof epoch!=='string'||!epoch.length)throw new Error('Invalid computer session.')
   return {account,epoch}
 }
 export function verifyReconnectedSession(value:unknown,previous:ComputerSession):ComputerSession{

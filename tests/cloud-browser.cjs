@@ -51,7 +51,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const a=await workspace(),peer=await workspace(),b=await workspace(202);
   const aSync=a.page.getByRole('complementary',{name:'Cloud synchronization',exact:true});
   await a.editor.fill('Cloud synthetic note 测试');await a.page.getByRole('button',{name:'Save',exact:true}).click();
-  await a.page.getByText('1 note saved on this device.',{exact:true}).waitFor();
+  await a.page.getByText('Saved.',{exact:true}).waitFor();
   await peer.page.getByRole('button',{name:'Sync now',exact:true}).click();
   await peer.page.waitForFunction(()=>document.querySelector('#daily-note')?.value==='Cloud synthetic note 测试');
   assert.equal(await b.editor.inputValue(),'');
@@ -70,7 +70,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const abortNetwork=route=>route.abort();
   if(process.env.TEST_ENGINE==='webkit')await a.context.route('**/*',abortNetwork);else await a.context.setOffline(true);
   await a.editor.fill('offline cloud queue');await a.page.getByRole('button',{name:'Save',exact:true}).click();
-  await a.page.getByText('1 note saved on this device.',{exact:true}).waitFor();
+  await a.page.getByText('Saved.',{exact:true}).waitFor();
   if(process.env.TEST_ENGINE!=='webkit'){await a.page.reload();await a.page.getByRole('button',{name:'Day',exact:true}).click()}
   assert.equal(await a.editor.inputValue(),'offline cloud queue');
   await openProfile(a.page,'Education');await a.page.getByRole('article',{name:'Tutorial'}).getByRole('link',{name:'1. The project map',exact:true}).click();await a.page.getByRole('article',{name:'Tutorial'}).getByRole('heading',{name:/The project map/}).waitFor();await a.page.getByRole('button',{name:'Back to calendar',exact:true}).click();

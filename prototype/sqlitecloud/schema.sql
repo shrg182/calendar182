@@ -39,4 +39,15 @@ CREATE TRIGGER c182_settings_identity BEFORE INSERT ON c182_settings
 WHEN EXISTS (SELECT 1 FROM c182_settings WHERE account=NEW.account AND id=NEW.id
  AND (base<>NEW.base OR settings<>NEW.settings))
 BEGIN SELECT RAISE(ABORT, 'operation_identity_conflict'); END;
+CREATE TABLE c182_users (
+ account TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE,
+ password_hash TEXT NOT NULL, invitation_hash TEXT NOT NULL UNIQUE,
+ disabled INTEGER NOT NULL DEFAULT 0 CHECK(disabled IN (0,1)),
+ credential_version INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE c182_password_sessions (hash TEXT PRIMARY KEY, account TEXT NOT NULL, credential_version INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE c182_invitations (
+ hash TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('invite','recover')),
+ account TEXT, expires INTEGER NOT NULL, issued_by TEXT NOT NULL, credential_version INTEGER
+);
 COMMIT;

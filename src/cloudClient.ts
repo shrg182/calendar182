@@ -9,7 +9,7 @@ export function cloudServiceUrl(raw:string,allowLocal=false){
 }
 export function parseCloudSession(value:unknown):CloudSession{
  const session=parseSession(value),data=value as CloudSession
- if(!/^github-[1-9][0-9]{0,19}$/.test(session.account)||typeof data.login!=='string'||!/^[A-Za-z0-9-]{1,39}$/.test(data.login)||typeof data.expiresAt!=='string'||!Number.isFinite(Date.parse(data.expiresAt)))throw Error('Invalid cloud session.')
+ if(!/^(github-[1-9][0-9]{0,19}|c182-[a-f0-9]{64})$/.test(session.account)||typeof data.login!=='string'||!/^[A-Za-z0-9_-]{1,39}$/.test(data.login)||typeof data.expiresAt!=='string'||!Number.isFinite(Date.parse(data.expiresAt)))throw Error('Invalid cloud session.')
  return {...session,login:data.login,expiresAt:data.expiresAt}
 }
 const tokenPattern=/^[a-f0-9]{64}$/
@@ -22,7 +22,7 @@ export function createCloudClient(base:string,storage:Storage,fetcher:typeof fet
   const response=await fetcher(`${base}${path}`,{method:body===undefined?'GET':'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000),headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(bearer?{'Authorization':`Bearer ${bearer}`} : {}),...(account?{'X-Calendar-Account':account}:{})},body:body===undefined?undefined:JSON.stringify(body)})
   if(!response.ok){
    // Do not echo unexpected upstream content or authentication payloads.
-   throw new ComputerApiError(response.status,response.status===401?'Sign in with the same GitHub account to resume. Local changes and drafts are retained.':response.status===409?'Account or service changed. Export a backup before investigating; local changes are retained.':response.status===429?'Too many sign-in attempts. Wait one minute and retry.':`Cloud sync unavailable (${response.status}). Local changes are retained.`)
+   throw new ComputerApiError(response.status,(path==='/auth/password'&&response.status===401)?'Incorrect username or password.':(path==='/auth/register'&&response.status===409)?'Username or invitation unavailable.':(['/auth/register','/auth/recover'].includes(path)&&response.status===403)?'The code is invalid, expired or already used.':response.status===400?'Check the username, password length and code.':response.status===401?'Sign in with the same account to resume. Local changes and drafts are retained.':response.status===409?'Account or service changed. Export a backup before investigating; local changes are retained.':response.status===429?'Too many sign-in attempts. Wait one minute and retry.':`Cloud sync unavailable (${response.status}). Local changes are retained.`)
   }
   return response.json()
  }
@@ -31,6 +31,9 @@ export function createCloudClient(base:string,storage:Storage,fetcher:typeof fet
  function remembered(){try{return parseCloudSession(JSON.parse(storage.getItem(rememberedKey)||'null'))}catch{return null}}
  async function accept(code:string,verifier:string,expected?:ComputerSession){
   const result=await request('/auth/exchange',{code,verifier},undefined,'') as CloudSession&{token:string}
+  return establish(result,expected)
+ }
+ async function establish(result:CloudSession&{token:string},expected?:ComputerSession){
   const session=parseCloudSession(result)
   if(!tokenPattern.test(result.token))throw Error('Invalid cloud sign-in response.')
   if(expected){try{verifyReconnectedSession(session,expected)}catch(error){await request('/auth/logout',{},undefined,result.token).catch(()=>{});throw error}}
@@ -42,7 +45,12 @@ export function createCloudClient(base:string,storage:Storage,fetcher:typeof fet
   await request(all?'/auth/logout-all':'/auth/logout',{})
   token='';storage.removeItem(key);storage.removeItem(rememberedKey)
  }
- return {api,remember,remembered,accept,logout,session:async()=>{const value=parseCloudSession(await api('session'));remember(value);return value},install:()=>setSyncTransport(api)}
+ return {api,remember,remembered,accept,logout,
+  options:async()=>{try{const value=await request('/auth/options',undefined,undefined,'') as {passwordLogin?:boolean};return value.passwordLogin===true}catch{return false}},
+  register:(invitation:string,username:string,password:string)=>request('/auth/register',{invitation,username,password},undefined,''),
+  recover:(recovery:string,password:string)=>request('/auth/recover',{recovery,password},undefined,''),
+  passwordSignIn:async(username:string,password:string,expected?:ComputerSession)=>{const result=await request('/auth/password',{username,password},undefined,'') as CloudSession&{token:string};return establish(result,expected)},
+session:async()=>{const value=parseCloudSession(await api('session'));remember(value);return value},install:()=>setSyncTransport(api)}
 }
 export type CloudClient=ReturnType<typeof createCloudClient>
 export async function githubSignIn(base:string,client:CloudClient,expected?:ComputerSession):Promise<CloudSession>{

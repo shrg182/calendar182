@@ -40,3 +40,15 @@ test('cloud token is tab-scoped, reconnect verifies identity, sign-out revokes b
  logoutWorks=false;await assert.rejects(client.logout());assert.equal(client.remembered()?.account,identity.account)
  logoutWorks=true;await client.logout();assert.equal(storage.length,0)
 })
+test('password login accepts opaque app identities without storing credentials and rejects account changes on reconnect',async()=>{
+ const storage=memory(),session={...identity,account:'c182-'+'1'.repeat(64),login:'tester_one'},calls:{path:string;body:unknown}[]=[]
+ let next={...session,token:'f'.repeat(64)}
+ const client=createCloudClient('https://app-login.example',storage,async(url,init)=>{calls.push({path:String(url),body:init?.body?JSON.parse(String(init.body)):null});if(String(url).endsWith('/auth/options'))return Response.json({passwordLogin:true});if(String(url).endsWith('/auth/logout'))return Response.json({signedOut:true});return Response.json(next)})
+ assert.equal(await client.options(),true)
+ await client.passwordSignIn('tester_one','synthetic test password')
+ assert.equal(client.remembered()?.account,session.account);assert.equal(JSON.stringify([...Array(storage.length)].map((_,i)=>storage.getItem(storage.key(i)!))).includes('synthetic test password'),false)
+ next={...next,account:'c182-'+'2'.repeat(64)}
+ await assert.rejects(client.passwordSignIn('other','synthetic test password',session),/same account/)
+ assert.equal(client.remembered()?.account,session.account)
+ assert.equal(calls.at(-1)?.path,'https://app-login.example/auth/logout')
+})

@@ -19,7 +19,7 @@ export function configureComputerStorage(account:string){
   databaseName=name;staging=true
 }
 export function configureCloudStorage(account:string,service:string){
-  if(!/^github-[1-9][0-9]{0,19}$/.test(account))throw Error('Invalid cloud account.')
+  if(!/^(github-[1-9][0-9]{0,19}|c182-[a-f0-9]{64})$/.test(account))throw Error('Invalid cloud account.')
   const name=`calendar182.sqlitecloud.v1:${encodeURIComponent(new URL(service).origin)}:${account}`
   if(database&&databaseName!==name)throw Error('Reload before changing cloud accounts. Local notes are retained.')
   databaseName=name;staging=true;cloudAccount=account

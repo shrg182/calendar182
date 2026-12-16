@@ -123,22 +123,24 @@ Commit ID: `90d8fbba5982309702bfd1a29c6e4c0b65b5c751` — Add dedicated Shensha 
 
 Final checks on December 14: 46 unit tests, seven backend tests, lint, TypeScript, production build, and isolated browser tests for the test profile, date pillars, and backup download/import passed. Existing historical drafts and the generated reference PDF are excluded from this checkpoint.
 
-## 12. Prepare one real authenticated test account
+## 12. Prepare invited Calendar182 test accounts
 
-Pending: the owner has not yet selected or created a second GitHub identity. Do not treat the local profile as completion of this section.
+December 16 update: the owner chose Calendar182 username/password login so testers do not need GitHub. An invitation-only implementation and isolated local preview are prepared; hosted testing remains pending. See [invited password login](INVITED_PASSWORD_LOGIN.md). Historical GitHub-account setup is superseded for these testers.
 
-- [ ] Create or select a second GitHub identity for testing.
-- [ ] Record its public username and verify its immutable numeric GitHub ID. Do not put passwords, tokens, or recovery codes in this file.
-- [ ] Review the exact invitation/allowlist change, retaining the everyday owner's access.
-- [ ] Prepare the deployment and configuration required for the trial, using fictional data and compatible frontend/backend versions.
-- [ ] Sign in as the second identity and confirm it starts without the owner's notes or settings.
-- [ ] Initialize and save the second account's fictional 神煞 settings.
-- [ ] Sign out and sign in again. Confirm its own settings and notes return.
-- [ ] Switch between the two identities and confirm neither sees or overwrites the other's data.
-- [ ] Test synchronization between two devices or independent browser sessions for the test identity.
-- [ ] Test saved offline edits, reconnection, and explicit synchronization.
-- [ ] Test session expiry and reauthentication. Confirm drafts and pending saved edits remain attached to the correct identity.
-- [ ] Export and verify recovery of the authenticated test data in an isolated destination.
+- [ ] Review the isolated login preview at http://127.0.0.1:8781/ using fictional accounts and test-only passwords.
+- [ ] Use the local owner test workspace to issue one private invitation for each tester profile.
+- [ ] Verify invited registration, sign-in, separate notes/settings, reauthentication and owner-assisted recovery locally.
+- [ ] Back up and review the target database before applying the additive authentication migration.
+- [ ] Verify hosted runtime support and free-tier limits for the selected password-hashing settings. Do not lower protection or purchase resources to bypass this check.
+- [ ] Review the explicit owner/admin configuration, retaining the everyday owner's GitHub access.
+- [ ] Release compatible frontend/backend versions to an isolated HTTPS testing destination.
+- [ ] Privately give each willing tester their own invitation and the test address; never request their passwords in chat.
+- [ ] Verify real registration, account isolation, settings initialization, saved notes, and sign-out/sign-in.
+- [ ] Verify synchronization across two devices or independent browser sessions.
+- [ ] Test offline edits, pending synchronization, session expiry and correct-account reconnection.
+- [ ] Test recovery through independent identity verification and a single-use recovery code.
+- [ ] Export and verify recovery of authenticated test data in an isolated destination.
+- [ ] Verify mainland-China access on an actual tester device if those users are included.
 
 ## 13. Publication readiness
 

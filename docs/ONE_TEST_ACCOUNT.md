@@ -34,7 +34,7 @@ The existing Worker test fixture simulates two authenticated identities. Added c
 
 Before a real second-account trial:
 
-1. The owner selects or creates a second GitHub identity.
+1. Select a willing tester using their own GitHub account. Do not create another free personal account for the owner: GitHub’s terms generally limit a person to one free account. The machine-account exception is for automation, not a substitute human test identity.
 2. Verify its immutable public numeric ID and review the exact invitation configuration change.
 3. Add that identity through the existing invited-account mechanism, retaining the owner. No public registration or security bypass is needed.
 4. Test real login, separate notes/settings, account switching, offline edits, expiry/reauthentication, and backup recovery with fictional data.

@@ -184,3 +184,11 @@ main{padding-top:20px}.settings-title{font-size:28px}.date small{white-space:nor
 .date-pillar-line>span:not(:last-child)::after{content:' ·';color:#7b8276}
 .week-preview>.date-pillar-line{font-size:12px}
 @media(max-width:600px){.month-cell-body>.date-pillar-line{font-size:10px;column-gap:2px}}
+
+.password-login{margin:20px 0;padding:16px;border:1px solid #d9e3da;border-radius:10px;max-width:480px}
+.password-login fieldset{border:0;padding:0;min-width:0}
+.password-login label,.invitation-admin label{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.password-login input,.invitation-admin input,.invitation-admin textarea{box-sizing:border-box;max-width:100%;min-width:0;min-height:44px;padding:8px;font:inherit;font-size:16px;border:1px solid #bac9bf;border-radius:8px}
+.invitation-admin{max-width:1180px;margin:16px auto;padding:16px;border:1px solid #d9e3da;border-radius:10px}
+.invitation-admin summary{min-height:44px;cursor:pointer}
+.invitation-admin textarea{width:100%;overflow-wrap:anywhere}
