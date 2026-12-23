@@ -8,6 +8,7 @@ const root=resolve(process.env.PASSWORD_PREVIEW_DIST||'/tmp/calendar182-password
 const dir='/tmp/calendar182-password-local';mkdirSync(dir,{recursive:true,mode:0o700});chmodSync(dir,0o700);
 const file=dir+'/test.sqlite',fresh=!existsSync(file),db=new DatabaseSync(file);chmodSync(file,0o600);
 if(fresh)db.exec(readFileSync(new URL('../prototype/sqlitecloud/schema.sql',import.meta.url),'utf8'));
+if(!db.prepare('PRAGMA table_info(c182_users)').all().some(column=>column.name==='display_username'))db.exec(readFileSync(new URL('../prototype/sqlitecloud/migrations/002_username_display.sql',import.meta.url),'utf8'));
 const base='http://127.0.0.1:8781';
 const env={CLIENT_URL:base+'/',BACKEND_URL:base,LOCAL_TEST_ONLY:'true',GITHUB_CLIENT_ID:'local-fixture',GITHUB_CLIENT_SECRET:'local-fixture-not-a-provider-secret',ALLOWED_GITHUB_IDS:'900000001',PASSWORD_LOGIN_ENABLED:'true',PASSWORD_ADMIN_GITHUB_IDS:'900000001'};
 const query=async(sql,bind=[])=>db.prepare(sql).all(...bind);

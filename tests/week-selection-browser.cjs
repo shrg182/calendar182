@@ -22,7 +22,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.locator('.focused-day textarea').fill('Keep my unsaved week draft');
   await view('Week').click();
   await select(dates[0]).click();
-  await view('Open Day view').click();
+  await view('Open day view').click();
   assert.equal(await view('Day').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('.focused-day textarea').inputValue(),'Keep my unsaved week draft');
   console.log('PASS: first tap previews, another date updates, second tap opens Day, explicit button opens Day, drafts survive');

@@ -60,7 +60,7 @@ export function initializeShensha(current:ShenshaSettings):ShenshaSettings{
   const matches=new Set(hits.filter(row=>row.id===id).map(row=>row.target))
   const candidates=['yinyang','shie'].includes(id)?[...matches]:[...new Set(rows.filter(row=>row.id===id).map(row=>row.target))]
   const targets=matches.size?candidates.filter(target=>matches.has(target)):candidates
-  value.selections[id]={enabled:targets.length>0,targets,...(targets.length?{origin:matches.size?'ming' as const:'yun' as const}:{})}
+  value.selections[id]={...(current.selections[id].effect?{effect:current.selections[id].effect}:{}),enabled:targets.length>0,targets,...(targets.length?{origin:matches.size?'ming' as const:'yun' as const}:{})}
  }
  return value
 }

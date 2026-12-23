@@ -19,7 +19,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
    for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${name} at ${width}`)}
   }
   await open('Settings');await page.getByLabel('Calculation time zone',{exact:true}).fill('Asia/Shanghai');
-  await open('Backups & data');assert.equal(await page.getByLabel('Import notes backup',{exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Export Shensha settings',exact:true}).isDisabled(),true);
+  await open('Backups & data');assert.equal(await page.getByLabel('Import notes backup',{exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Export Chart indicator settings',exact:true}).isDisabled(),true);
   await open('Education');const readerLink=page.getByRole('link',{name:'Open in reader_notes',exact:true});assert.equal(new URL(await readerLink.getAttribute('href')).hash,'#learn=calendar182&lesson=README.md');const article=page.getByRole('article',{name:'Tutorial'});
   await article.getByRole('link',{name:'1. The project map',exact:true}).click();
   await article.getByRole('heading',{name:/The project map/}).waitFor();assert.equal(new URL(await readerLink.getAttribute('href')).hash,'#learn=calendar182&lesson=01-project-map.md');
@@ -35,8 +35,8 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();assert.equal(await page.getByLabel('Daily note',{exact:true}).inputValue(),'Draft survives Profile and education');
   await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByText('1 note saved on this device.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Profile',exact:true}).click();await open('Settings');assert.equal(await page.getByLabel('Calculation time zone',{exact:true}).inputValue(),'Asia/Shanghai');
-  await page.getByRole('button',{name:'Save Shensha selections',exact:true}).click();await open('Backups & data');
-  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export Shensha settings',exact:true}).click();assert.ok((await download).suggestedFilename().startsWith('calendar182-shensha-'));
+  await page.getByRole('button',{name:'Save Chart indicators selections',exact:true}).click();await open('Backups & data');
+  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export Chart indicator settings',exact:true}).click();assert.ok((await download).suggestedFilename().startsWith('calendar182-shensha-'));
   assert.deepEqual(errors,[]);await page.screenshot({path:'/tmp/calendar182-profile.png',fullPage:true});
   console.log('PASS: local Profile sections, responsive layout, all lessons, focus, note and settings draft preservation, backup guards and export.');
  }finally{await browser.close()}

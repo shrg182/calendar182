@@ -1,0 +1,20 @@
+/* Jade & Ivory: interface colors are separate from Shensha nature colors. */
+:root {
+  --bg: #f5f5f0;
+  --surface: #ffffff;
+  --surface-subtle: #f0f4ef;
+  --text: #293d34;
+  --text-muted: #586b60;
+  --accent: #426b57;
+  --accent-hover: #345744;
+  --on-accent: #ffffff;
+  --selected: #e5efe7;
+  --border: #dee5de;
+  --border-control: #869a8c;
+  --focus: #426b57;
+  --weekend: #965044;
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --shadow-panel: 0 3px 16px #1e32280a;
+  --transition-color: 160ms ease;
+}

@@ -88,3 +88,10 @@ test('effect colors preserve custom choices and treat Kongwang as neutral',()=>{
  s.selections.custom1={enabled:true,targets:['甲'],origin:'yun',effect:'negative'};assert.equal(effectFor('custom1',validateSettings(s)),'negative');
  s.selections.custom1.effect='neutral';assert.equal(effectFor('custom1',validateSettings(s)),'neutral');assert.throws(()=>validateSettings({...s,selections:{...s.selections,custom1:{...s.selections.custom1,effect:'invalid'}}}))
 })
+
+
+test('regular nature overrides persist separately from enabling and targets',()=>{
+ const s=emptySettings();s.selections.tiande.effect='negative';s.selections.yangren.effect='positive';s.selections.wenchang.effect='unclassified';
+ const loaded=validateSettings(JSON.parse(JSON.stringify(s)));
+ assert.equal(effectFor('tiande',loaded),'negative');assert.equal(effectFor('yangren',loaded),'positive');assert.equal(effectFor('wenchang',loaded),'unclassified');assert.equal(effectFor('taohua',loaded),'unclassified');assert.equal(loaded.selections.tiande.enabled,false);
+})

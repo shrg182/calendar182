@@ -85,6 +85,8 @@ test('additive migration preserves legacy notes, settings, sessions and service 
   db.prepare('INSERT INTO c182_changes(account,id,date,text,deleted) VALUES (?,?,?,?,?)').run('github-101','preserved-note-00001','2026-12-16','synthetic legacy note',0);
   db.prepare('INSERT INTO c182_settings(account,id,base,settings) VALUES (?,?,?,?)').run('github-101','preserved-settings-0001',0,JSON.stringify(emptySettings()));
   db.exec(readFileSync(new URL('./migrations/001_password_accounts.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('./migrations/002_username_display.sql',import.meta.url),'utf8'));
+  assert.ok(db.prepare('PRAGMA table_info(c182_users)').all().some(column=>column.name==='display_username'));
   assert.equal(db.prepare("SELECT value FROM c182_meta WHERE key='epoch'").get().value,epoch);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM c182_sessions').get().n,1);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM c182_settings').get().n,1);assert.equal(db.prepare('SELECT text FROM c182_changes').get().text,'synthetic legacy note');
  }finally{db.close();}
@@ -97,4 +99,18 @@ test('unsupported hashing runtime does not consume an invitation or create a wea
   assert.equal((await h.request('/auth/register',{invitation:issued.code,username:'unsupported',password})).status,503);
   assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM c182_users').get().n,0);assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM c182_invitations').get().n,1);
  }finally{crypto.subtle.deriveBits=original;}
+});
+test('registered spelling is preserved while login and uniqueness remain case-insensitive',async t=>{
+ const h=fixture(t,settings),owner=await h.login(),{user}=await invited(h,owner,'Calendar182');
+ assert.equal(user.login,'Calendar182');
+ const row=h.db.prepare('SELECT username,display_username FROM c182_users').get();assert.equal(row.username,'calendar182');assert.equal(row.display_username,'Calendar182');
+ const lower=await data(await h.request('/auth/password',{username:'calendar182',password}));assert.equal(lower.status,200);assert.equal(lower.body.account,user.account);assert.equal(lower.body.login,'Calendar182');
+ const code=(await (await h.request('/api/invitations',{kind:'invite'},owner.token)).json()).code;
+ assert.equal((await h.request('/auth/register',{invitation:code,username:'CALENDAR182',password})).status,409);
+ // A migrated account can recover preferred casing once, with proof of its password.
+ h.db.prepare('UPDATE c182_users SET display_username=NULL WHERE account=?').run(user.account);
+ assert.equal((await h.request('/auth/password',{username:'CaLeNdAr182',password:'incorrect but long enough'})).status,401);
+ assert.equal(h.db.prepare('SELECT display_username FROM c182_users').get().display_username,null);
+ const adopted=await data(await h.request('/auth/password',{username:'CaLeNdAr182',password}));assert.equal(adopted.body.login,'CaLeNdAr182');
+ assert.equal((await (await h.request('/auth/password',{username:'CALENDAR182',password})).json()).login,'CaLeNdAr182');
 });

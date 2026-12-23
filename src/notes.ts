@@ -158,31 +158,50 @@ export function parseBackup(value:unknown):ImportData{
   }
   return {notes,history:[...versions.values()]}
 }
-export async function importNotes(data:ImportData,replace=false):Promise<number>{
+export type ImportMode='keep'|'replace'|'merge'
+export function mergeImportedNote(previous:Note|undefined,imported:Note):{action:'added'|'merged'|'unchanged';note:Note|undefined}{
+ if(imported.deleted)return {action:'unchanged',note:undefined}
+ if(!previous||previous.deleted)return {action:'added',note:imported}
+ if(previous.text.includes(imported.text))return {action:'unchanged',note:undefined}
+ const text=previous.text+'\n\n--- Imported note ---\n\n'+imported.text
+ if(text.length>20000)throw new Error(`Merged note for ${imported.date} exceeds 20,000 characters. Shorten it before importing. Nothing was imported.`)
+ return {action:'merged',note:{...imported,text,createdAt:previous.createdAt}}
+}
+export async function importNotes(data:ImportData,mode:ImportMode|boolean=false):Promise<number>{
   const db=await open()
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(['notes','history','outbox'],'readwrite')
     const notes=tx.objectStore('notes'),history=tx.objectStore('history'),outbox=tx.objectStore('outbox')
     const existingHistory=history.getAll(),existingNotes=notes.getAll()
     let count=0
+    let importError:Error|undefined
     existingNotes.onsuccess=()=>{
       const current=new Map<string,Note>(existingNotes.result.map((note:Note)=>[note.date,note]))
       const versions=new Map<string,Note>([...existingHistory.result,...existingNotes.result].map((note:Note)=>[note.operationId,note]))
       for(const imported of data.history){
         const old=versions.get(imported.operationId)
-        if(old && (old.date!==imported.date||old.text!==imported.text||old.deleted!==imported.deleted||old.createdAt!==imported.createdAt||old.updatedAt!==imported.updatedAt)){tx.abort();return}
+        // Sync reconstructs local timestamps; identical operation content can
+        // legitimately have different timestamps on another device.
+        if(old){
+          if(old.date!==imported.date||old.text!==imported.text||old.deleted!==imported.deleted){importError=new Error(`Backup history conflicts with a saved version for ${imported.date}. No changes were saved. Keep both backups for review.`);tx.abort();return}
+          continue // Retain the local version's timestamps and revision.
+        }
         history.put(imported)
       }
       for(const imported of data.notes){
         const previous=current.get(imported.date)
-        if(previous&&!replace)continue
+        let source=imported
+        if(mode==='merge'){
+          try{const merged=mergeImportedNote(previous,imported);if(!merged.note)continue;source=merged.note}
+          catch(error){importError=error as Error;tx.abort();return}
+        }else if(previous&&mode!==true&&mode!=='replace')continue
         if(previous)history.put(previous)
-        const note={...imported,operationId:makeOperationId(),revision:undefined,updatedAt:new Date().toISOString()}
+        const note={...source,operationId:makeOperationId(),revision:undefined,updatedAt:new Date().toISOString()}
         notes.put(note);outbox.put(note);count++
       }
     }
     tx.oncomplete=()=>{notifyStorage(databaseName,'saved');resolve(count)}
-    tx.onabort=()=>reject(tx.error||new Error('Import cancelled. No changes were saved.'))
+    tx.onabort=()=>reject(importError||tx.error||new Error('Import cancelled. No changes were saved.'))
   })
 }
 

@@ -11,12 +11,12 @@ export function ShenshaUpcoming({settings,onOpen}:{settings:ShenshaSettings;onOp
  const [page,setPage]=useState(0)
  const search=useMemo(()=>{if(!range)return {rows:[],error:''};try{return {rows:upcomingMatches(range.start,range.end,settings),error:''}}catch(error){return {rows:[],error:error instanceof Error?error.message:'Unable to search dates.'}}},[range,settings])
  const current=Math.min(page,Math.max(0,Math.ceil(search.rows.length/10)-1))
- return <section className="panel shensha-upcoming" aria-label="Upcoming Shensha matches"><h2>Upcoming Shensha matches</h2>
+ return <section className="panel shensha-upcoming" aria-label="Upcoming Chart indicators matches"><h2>Upcoming Chart indicators matches</h2>
  <p>Uses saved selections and time zone: {settings.zone||Intl.DateTimeFormat().resolvedOptions().timeZone}. Includes any year, month or day match, so year/month targets may match many dates. 空亡 is shown alongside other influences.</p>
  <form onSubmit={event=>{event.preventDefault();setRange({start,end});setPage(0)}} className="note-actions">
  <label>Start date <input type="date" required min="1901-01-01" max="2100-12-31" value={start} onChange={e=>setStart(e.target.value)}/></label>
  <label>End date <input type="date" required min="1901-01-01" max="2100-12-31" value={end} onChange={e=>setEnd(e.target.value)}/></label>
- <button type="submit">Find Shensha dates</button></form><p>Search up to 93 days, including both endpoints.</p>
+ <button type="submit">Find Chart indicators dates</button></form><p>Search up to 93 days, including both endpoints.</p>
  {search.error&&<p role="alert">{search.error}</p>}
  {range&&!search.error&&<><p role="status">{search.rows.length} matching dates · {range.start} – {range.end}. {search.rows.filter(row=>row.result.hasKongwang).length} with 空亡.</p>
  {!search.rows.length&&<p>No matches in this range. Enable items and save their targets in Settings, or try another range.</p>}

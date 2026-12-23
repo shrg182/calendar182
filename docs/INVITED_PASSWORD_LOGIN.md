@@ -5,7 +5,7 @@ December 16, 2026. Local implementation; not deployed. No live database migratio
 ## Behavior
 
 - Testers register with a private single-use invitation, username and password. They do not need GitHub accounts or SQLite Cloud dashboard accounts.
-- Usernames are case-insensitive ASCII identifiers, 3–32 characters, beginning with a letter. Passwords are 15–128 characters; passphrases/spaces are allowed.
+- Usernames use 3–32 English letters, digits, underscores or hyphens, beginning with a letter; spaces and Chinese characters are not accepted. Original capitalization is preserved for display. Sign-in and uniqueness checks are case-insensitive: `Calendar182` and `calendar182` refer to the same account. Passwords are 15–128 characters; passphrases/spaces are allowed.
 - Existing GitHub sign-in and its account namespaces are retained. The owner administers invitations/recovery through the existing GitHub login, using an explicit separate owner-ID configuration.
 - Calendar identities use random opaque `c182-…` IDs. Notes, settings, outbox and history remain scoped to the authenticated account and backend. No existing data is automatically moved into a new identity.
 - Sessions retain the existing one-hour lifetime. Reauthentication requires the same identity and service epoch before resuming pending work.
@@ -47,7 +47,7 @@ The local harness binds to loopback only and uses `/tmp/calendar182-password-loc
 
 ## Before hosted testing
 
-- Back up and review the target database; apply the additive `prototype/sqlitecloud/migrations/001_password_accounts.sql` once. It creates separate authentication tables without changing notes/settings, existing sessions, or the service epoch.
+- Back up and review the target database; apply `prototype/sqlitecloud/migrations/001_password_accounts.sql` and then `002_username_display.sql` once each. The local harness automatically adds the display-name column to its existing test database. It creates separate authentication tables without changing notes/settings, existing sessions, or the service epoch.
 - Review owner IDs and keep the password feature off until schema/runtime verification is complete. No configuration is enabled by default in the checked-in live Worker configuration.
 - Verify the deployed runtime supports 600,000 native PBKDF2 iterations and that registration/login fit the permitted free-tier runtime limits under realistic load. Local Node and workerd success is not proof of hosted compatibility or capacity. Cloudflare's default iteration cap has been a known limitation: [upstream discussion](https://github.com/cloudflare/workerd/pull/7550).
 - Do not reduce the password work factor or enable paid resources to bypass that gate. If the current free host is unsuitable, choose a compatible authentication backend before inviting remote testers.
@@ -62,3 +62,5 @@ Automated coverage includes feature-off behavior, owner authorization, hash-only
 The browser test uses isolated real password hashing/SQLite with synthetic owner identity. It exercises owner invitation UI, registration, login, notes synchronization/isolation, session expiry/reauthentication, recovery and narrow-screen layouts. The runtime checker also exercises the bundled Worker with synthetic Weblite responses. None of these tests logs into a live service.
 
 Final local validation: 47 unit tests and 16 backend tests passed; lint, TypeScript, frontend/Worker builds, password-login browser flow, preserved GitHub-login browser flow, and local bundled-workerd checks passed. The live service was not used.
+
+December 18: legacy accounts only stored lowercase, so their original capitalization cannot be reconstructed automatically. On the first successful sign-in after migration, enter the preferred capitalization; it is retained for future display. The reconnect username field allows editing, while the returned account ID must still match the existing workspace. Changing only the typed case on subsequent sign-ins does not rename the saved display spelling.

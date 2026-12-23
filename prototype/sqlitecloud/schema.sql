@@ -40,7 +40,7 @@ WHEN EXISTS (SELECT 1 FROM c182_settings WHERE account=NEW.account AND id=NEW.id
  AND (base<>NEW.base OR settings<>NEW.settings))
 BEGIN SELECT RAISE(ABORT, 'operation_identity_conflict'); END;
 CREATE TABLE c182_users (
- account TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE,
+ account TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, display_username TEXT,
  password_hash TEXT NOT NULL, invitation_hash TEXT NOT NULL UNIQUE,
  disabled INTEGER NOT NULL DEFAULT 0 CHECK(disabled IN (0,1)),
  credential_version INTEGER NOT NULL DEFAULT 1

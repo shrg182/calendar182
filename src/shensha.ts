@@ -10,9 +10,15 @@ export const items=[
  ['custom1','自定义①','custom'],['custom2','自定义②','custom'],['custom3','自定义③','custom'],
 ] as const
 export type ItemId=typeof items[number][0]
-export type Selections=Record<ItemId,{enabled:boolean;targets:string[];name?:string;origin?:'ming'|'yun'|'unclassified';effect?:'positive'|'negative'|'neutral'}>
+export type Selections=Record<ItemId,{enabled:boolean;targets:string[];name?:string;origin?:'ming'|'yun'|'unclassified';effect?:'positive'|'negative'|'neutral'|'unclassified'}>
 export function shenshaName(id:ItemId,settings:ShenshaSettings){if(id.startsWith('custom'))return settings.selections[id].name?.trim()||({'custom1':'①','custom2':'②','custom3':'③'} as Record<string,string>)[id];return items.find(item=>item[0]===id)![1]}
-export function effectFor(id:ItemId,settings:ShenshaSettings){if(id==='kongwang')return 'neutral';const kind=items.find(item=>item[0]===id)![2];return kind==='custom'?(settings.selections[id].effect||'unclassified'):kind==='shen'?'positive':'negative'}
+export function defaultEffect(id:ItemId):'positive'|'negative'|'neutral'|'unclassified'{
+ if(id==='kongwang')return 'neutral'
+ const kind=items.find(item=>item[0]===id)![2]
+ if(kind==='custom'||['yima','huagai','taohua'].includes(id))return 'unclassified'
+ return kind==='shen'?'positive':'negative'
+}
+export function effectFor(id:ItemId,settings:ShenshaSettings){return settings.selections[id].effect??defaultEffect(id)}
 export const strengthLabels={ming:'命',yun:'运',unclassified:'未选'}
 export const birthScopes=['year','month','day','hour'] as const
 export type BirthPillars=Record<typeof birthScopes[number],string>
@@ -36,9 +42,9 @@ export function targetsFor(id:ItemId):string[]{
 }
 export function emptySettings():ShenshaSettings{return {version:1,zone:'',birth:{year:'',month:'',day:'',hour:''},selections:Object.fromEntries(items.map(([id])=>[id,{enabled:false,targets:[]}])) as unknown as Selections}}
 export function validateSettings(raw:unknown):ShenshaSettings{
- if(!raw||typeof raw!=='object')throw Error('Invalid Shensha settings.')
+ if(!raw||typeof raw!=='object')throw Error('Invalid Chart indicator settings.')
  const value=raw as ShenshaSettings
- if(value.version!==1||typeof value.zone!=='string'||value.zone.length>100||!value.selections||typeof value.selections!=='object')throw Error('Invalid Shensha settings.')
+ if(value.version!==1||typeof value.zone!=='string'||value.zone.length>100||!value.selections||typeof value.selections!=='object')throw Error('Invalid Chart indicator settings.')
  if(value.zone)new Intl.DateTimeFormat('en',{timeZone:value.zone}).format(0)
  const result=emptySettings();result.zone=value.zone
  // Missing birth fields are valid legacy settings; preserve existing selections.
@@ -51,7 +57,7 @@ export function validateSettings(raw:unknown):ShenshaSettings{
   if(!entry||typeof entry.enabled!=='boolean'||!Array.isArray(entry.targets)||entry.targets.length>82||entry.targets.some(t=>typeof t!=='string'||!targetsFor(id).includes(t))||(entry.enabled&&!entry.targets.length))throw Error(`Choose valid targets for ${id}.`)
   if(entry.name!==undefined&&(!id.startsWith('custom')||typeof entry.name!=='string'||entry.name.length>40||[...entry.name].some(char=>char.charCodeAt(0)<32||char.charCodeAt(0)===127)))throw Error('Custom names must be at most 40 characters without control characters.');
   if(entry.origin!==undefined&&!['ming','yun','unclassified'].includes(entry.origin))throw Error('Choose 命 or 运, or leave not chosen.');
-  if(entry.effect!==undefined&&!['positive','negative','neutral'].includes(entry.effect))throw Error('Choose a valid effect.');
+  if(entry.effect!==undefined&&!['positive','negative','neutral','unclassified'].includes(entry.effect))throw Error('Choose a valid effect.');
   result.selections[id]={...(entry.name?.trim()?{name:entry.name.trim()}:{}),...(entry.effect?{effect:entry.effect}:{}),enabled:entry.enabled,targets:[...new Set(entry.targets)],...(entry.origin?{origin:entry.origin}:{})}
  }
  return result

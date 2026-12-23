@@ -127,20 +127,57 @@ Final checks on December 14: 46 unit tests, seven backend tests, lint, TypeScrip
 
 December 16 update: the owner chose Calendar182 username/password login so testers do not need GitHub. An invitation-only implementation and isolated local preview are prepared; hosted testing remains pending. See [invited password login](INVITED_PASSWORD_LOGIN.md). Historical GitHub-account setup is superseded for these testers.
 
-- [ ] Review the isolated login preview at http://127.0.0.1:8781/ using fictional accounts and test-only passwords.
-- [ ] Use the local owner test workspace to issue one private invitation for each tester profile.
-- [ ] Verify invited registration, sign-in, separate notes/settings, reauthentication and owner-assisted recovery locally.
-- [ ] Back up and review the target database before applying the additive authentication migration.
+- [x] Review the isolated login preview at http://127.0.0.1:8781/ using fictional accounts and test-only passwords.
+- [x] Use the local owner test workspace to issue one private invitation for each tester profile.
+- [x] Verify invited registration, sign-in, separate notes/settings, reauthentication and owner-assisted recovery locally.
+- [x] Back up and review the target database before applying the additive authentication migration.
 - [ ] Verify hosted runtime support and free-tier limits for the selected password-hashing settings. Do not lower protection or purchase resources to bypass this check.
 - [ ] Review the explicit owner/admin configuration, retaining the everyday owner's GitHub access.
 - [ ] Release compatible frontend/backend versions to an isolated HTTPS testing destination.
-- [ ] Privately give each willing tester their own invitation and the test address; never request their passwords in chat.
-- [ ] Verify real registration, account isolation, settings initialization, saved notes, and sign-out/sign-in.
+- [x] Privately give each willing tester their own invitation and the test address; never request their passwords in chat.
+- [x] Verify real registration, account isolation, settings initialization, saved notes, and sign-out/sign-in.
 - [ ] Verify synchronization across two devices or independent browser sessions.
 - [ ] Test offline edits, pending synchronization, session expiry and correct-account reconnection.
 - [ ] Test recovery through independent identity verification and a single-use recovery code.
 - [ ] Export and verify recovery of authenticated test data in an isolated destination.
 - [ ] Verify mainland-China access on an actual tester device if those users are included.
+
+### 12A. Local account isolation and synchronization — owner walkthrough
+
+Added December 21, 2026. These checks are pending; the earlier acceptance of Test 01 does not mark this new walkthrough complete. Use the authenticated preview at [127.0.0.1:8781](http://127.0.0.1:8781/), with two separate fictional accounts. The `?testProfile=01` workspace at port 8770 is a local profile, not an authenticated account.
+
+This preview uses a separate local test database. Use fictional notes and test-only passwords. A normal window and an Incognito window provide independent browser storage. For the regular-account side of this local test, use a fictional account representing regular use; do not import everyday personal data or use live credentials.
+
+- [ ] Export notes and Shensha settings from both test accounts before editing.
+- [ ] In a normal window, sign in to the first account and confirm the displayed username.
+- [ ] Choose a date and save `Regular account — isolation check` as its note.
+- [ ] Save a custom Shensha named `Regular account check`, with a target, nature and 命／运 choice. Sync notes and settings, and wait for success confirmation.
+- [ ] In an Incognito window, sign in to the second account (Test 01) and confirm its username. Verify that neither the first account's note nor its custom name appears.
+- [ ] On the same date in Test 01, save `Test 01 — isolation check`. Save a custom Shensha named `Test account check`, using different targets, nature and 命／运 choices. Sync and wait for success confirmation.
+- [ ] Return to the first account, sync or reopen its calendar, and confirm its original test note and Shensha settings are unchanged.
+- [ ] Close all Incognito windows. Open a fresh Incognito window, sign in to Test 01 again, and wait for synchronization. Confirm its saved note, custom name, enabled state, targets, nature and 命／运 selection return correctly.
+- [ ] In Incognito, sign out of Test 01 and sign in to the first account. Confirm only the first account's data appears.
+- [ ] Sign out and return to Test 01. Confirm its own data returns without mixing accounts.
+- [ ] Record results below, retaining backups until review is complete. If another account's data appears, stop editing and record the username and observed data.
+
+Local review date / browser:
+
+Account labels (no passwords):
+
+Result / observations:
+
+### 12B. Hosted, cross-computer verification — separate pending stage
+
+Local checks above do not complete hosted testing. On another computer, `127.0.0.1:8781` refers to that computer, not this Mac. Use the isolated HTTPS testing destination once it is deployed.
+
+- [ ] Repeat 12A against the hosted test destination with two invited test accounts.
+- [ ] Sign in to the same test account on two different computers/devices; confirm saved notes and Shensha settings synchronize in both directions.
+- [ ] Confirm the second account remains isolated on both devices.
+- [ ] Complete the remaining section 12 checks for offline edits, session expiry, recovery, backups and regional access as applicable.
+
+Hosted review date / destination / devices:
+
+Result / observations:
 
 ## 13. Publication readiness
 
@@ -151,6 +188,60 @@ December 16 update: the owner chose Calendar182 username/password login so teste
 - [ ] Prepare a rollback path for the code release. Do not assume code rollback restores changed data.
 - [ ] Review the final release and explicitly approve publication.
 - [ ] After deployment, verify the published version, everyday account access, settings, and synchronization.
+
+## 14. Jade & Ivory appearance preview (December 21)
+
+First styling phase only. Alternative themes and Appearance preferences are not implemented yet. Close all local Calendar tabs and reopen port 8781 to install the new offline app version. Existing acceptance marks above do not cover these new visual changes.
+
+- [ ] Review ivory background, jade actions, panel spacing and readable supporting text on desktop and phone.
+- [ ] In Month, confirm today's number has an accent circle, selected dates have a pale fill/outline, and weekend numbers are terracotta.
+- [ ] Check Clean and With contents; confirm information and Expand/Collapse behavior remain correct.
+- [ ] Check Year, Week, Day and the clickable year/month heading.
+- [ ] Review Shensha controls and nature rows; confirm nature colors and 命／运 border meanings remain distinct.
+- [ ] Check notes, backup import/merge preview, sign-in and owner controls.
+- [ ] Check keyboard focus, narrow-phone layout and reduced-motion preference.
+- [ ] Record refinements before implementing other themes or appearance options.
+
+## 15. Month desktop workspace preview (December 21)
+
+- [ ] At desktop widths of 1280px or more, confirm left calendar modes, central Month grid, and right Selected day panel.
+- [ ] Select different dates and confirm the right panel updates its date, lunar information, saved note and available Shensha.
+- [ ] Open Day view from the right panel, edit/save a sample note, and return to Month; confirm the saved note appears.
+- [ ] Navigate to another month and confirm stale details clear to the selection prompt.
+- [ ] Check Clean / With contents and Expand/Collapse controls.
+- [ ] At narrower widths, confirm modes remain above the calendar and selected-day details appear below it without page overflow.
+- [ ] Confirm Day view remains wide and Week retains its existing behavior.
+
+## 16. Shared Month/Week frame and sidebar editing
+
+- [ ] Confirm Month Content controls are in the left column and retain Clean/With contents/Expand behavior.
+- [ ] Confirm Week uses the same framed left navigation and right details, with week navigation in the header.
+- [ ] Edit notes in the right column in both Month and Week; change dates and confirm drafts remain.
+- [ ] Edit two dates, Save once, reload and confirm both saved notes return.
+- [ ] Check date info, 干支, preview/history and Shensha on the right; Open Day view remains available.
+- [ ] Check desktop columns and phone stacking, including intentional Week strip scrolling.
+
+## 17. Guided backup import panels
+
+- [ ] Choose a notes backup; confirm its filename stays visible beside Change file and the review says nothing has been imported yet.
+- [ ] Review Keep/Replace/Merge, including overlapping-date previews; confirm changes apply only after Import notes.
+- [ ] Confirm completion reports imported and unchanged counts; choose the same file again and confirm it can be reviewed.
+- [ ] Cancel and confirm the selection/preview clears without changing saved notes.
+- [ ] Choose an invalid file, confirm its name and error remain visible, then change to a valid file and retry.
+- [ ] Review the matching choose/review/confirm flow for Shensha settings; verify changes, cancel and import.
+- [ ] Check the panels on a phone, including long filenames.
+
+## 18. Optional note title preview
+
+Titles are stored as the first Markdown heading (`# Title`) in the existing plain-text note. There is no separate metadata field or database migration. Existing first-line Markdown headings appear in the title input; plain notes remain unchanged. Title limit: 120 characters; total note including the heading remains 20,000 characters.
+
+- [ ] Enter a title and body in Month's right panel; confirm the cell shows title then body excerpt.
+- [ ] Check the same note in Week and Day, and search by its title.
+- [ ] Change dates before Save; confirm title and body drafts return correctly. Save/reload to confirm persistence.
+- [ ] Save a title-only note, then remove its title to clear it; confirm normal deletion/history behavior.
+- [ ] Restore a previous version and confirm title/body are restored together.
+- [ ] Export/import notes, including Merge, and confirm titles remain part of the note text.
+- [ ] Confirm plain existing notes have a blank title, and review desktop/phone field sizes.
 
 ## Review notes
 

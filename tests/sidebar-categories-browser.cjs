@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+(async()=>{
+ const root=process.env.SHENSHA_TEST_DIST;if(!root)throw Error('SHENSHA_TEST_DIST required');
+ const server=http.createServer((req,res)=>{const relative=new URL(req.url,'http://test').pathname;const file=path.resolve(root,'.'+(relative==='/'?'/index.html':relative));if(!file.startsWith(path.resolve(root)+path.sep)){res.writeHead(403).end();return}try{res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(file))}catch{res.writeHead(404).end()}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
+ try{
+ browser=await chromium.launch({channel:'chrome',headless:true});const context=await browser.newContext();const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));const url=`http://127.0.0.1:${server.address().port}`;
+
+
+
+
+
+ await page.goto(url);await page.getByLabel('Find date',{exact:true}).fill('2026-12-22');await page.getByRole('button',{name:'Show date',exact:true}).click();const side=page.getByRole('complementary',{name:'Selected day',exact:true}),menu=side.getByRole('group',{name:'Selected day categories',exact:true});assert.equal(await side.locator('.shared-category-content>section:visible').count(),0);await menu.getByRole('button',{name:'Daily notes',exact:true}).click();await side.getByLabel('Daily note',{exact:true}).fill('Retain category draft');await menu.getByRole('button',{name:'Chart indicators',exact:true}).click();assert.equal(await side.getByLabel('Daily note',{exact:true}).isVisible(),false);assert.equal(await side.locator('.shared-category-content>section:visible').count(),1);await menu.getByRole('button',{name:'Daily notes',exact:true}).click();assert.equal(await side.getByLabel('Daily note',{exact:true}).inputValue(),'Retain category draft');const menuBottom=await menu.evaluate(el=>el.getBoundingClientRect().bottom),panelTop=await side.locator('.shared-category-content>section:visible').evaluate(el=>el.getBoundingClientRect().top);assert.ok(panelTop>=menuBottom);await menu.getByRole('button',{name:'Daily notes',exact:true}).click();assert.equal(await side.locator('.shared-category-content>section:visible').count(),0);for(const width of [1680,390,320]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);if(width===1680)await side.screenshot({animations:'disabled',path:'/tmp/calendar182-shared-categories.png'})}await menu.getByRole('button',{name:'Open day view',exact:true}).click();assert.equal(await page.getByLabel('Daily note',{exact:true}).inputValue(),'Retain category draft');assert.deepEqual(errors,[]);console.log('Passed: shared content below menu, exclusive category switching, toggle closed, retained draft and responsive layout.');
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+})().catch(error=>{console.error(error);process.exit(1)});

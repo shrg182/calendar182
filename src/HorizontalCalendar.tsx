@@ -1,3 +1,6 @@
+import {splitNoteTitle} from './noteTitle'
+import {startFor,weekHeading} from './calendarWeek'
+import {CalendarDateNavigation} from './CalendarDateNavigation'
 import {DatePillarLine} from './DatePillars'
 import {useEffect,useMemo,useRef} from 'react'
 import type {ReactNode,PointerEvent,WheelEvent} from 'react'
@@ -7,12 +10,10 @@ import {ShenshaPreview} from './ShenshaPreview'
 import type {ShenshaSettings} from './shensha'
 const full=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})
 const compact=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'})
-const range=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'})
-function weekHeading(start:Date,end:Date){return start.getFullYear()===end.getFullYear()?`${range.format(start)} – ${range.format(end)}, ${end.getFullYear()}`:`${range.format(start)}, ${start.getFullYear()} – ${range.format(end)}, ${end.getFullYear()}`}
 const short=new Intl.DateTimeFormat('en-US',{weekday:'short'})
 const min=new Date(1901,0,1,12),lastStart=new Date(2100,11,25,12)
-function startFor(d:Date){const start=shiftView(d,'day',-d.getDay());return start>lastStart?lastStart:start}
-export function HorizontalCalendar({view,date,selected,today,settings,note,onDate,onMove,onToday,details}:{view:'day'|'week';date:Date;selected:Date|null;today:Date;settings:ShenshaSettings;note:(date:Date)=>string;onDate:(date:Date)=>void;onMove:(delta:number)=>void;onToday:()=>void;details:ReactNode}){
+
+export function HorizontalCalendar({view,date,selected,today,settings,note,onDate,onMove,onToday,onNavigate,details,expandedShensha=false,hideToolbar=false}:{hideToolbar?:boolean;expandedShensha?:boolean;view:'day'|'week';date:Date;selected:Date|null;today:Date;settings:ShenshaSettings;note:(date:Date)=>string;onDate:(date:Date)=>void;onMove:(delta:number)=>void;onToday:()=>void;onNavigate:(date:Date)=>void;details:ReactNode}){
  const weekScroll=useRef<HTMLDivElement>(null)
  const active=selected||date
  const activeKey=dateKey(active)
@@ -28,10 +29,10 @@ export function HorizontalCalendar({view,date,selected,today,settings,note,onDat
  function up(e:PointerEvent){const p=pointer.current;pointer.current=null;if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){ignoreClick.current=true;move(dx<0?1:-1)}}
  function wheel(e:WheelEvent){if(interactive(e.target)||Math.abs(e.deltaX)<25||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const now=Date.now();if(now-wheelTime.current>450){wheelTime.current=now;move(e.deltaX>0?1:-1)}}
  return <div className={`horizontal-calendar horizontal-${view}`}>
- <div className="toolbar horizontal-toolbar"><h2 aria-live="polite" aria-label={view==='day'?full.format(active):weekHeading(start,dates[6])}><span className="wide-date" aria-hidden="true">{view==='day'?full.format(active):weekHeading(start,dates[6])}</span><span className="compact-date" aria-hidden="true">{view==='day'?compact.format(active):weekHeading(start,dates[6])}</span></h2><div className="navigation"><button aria-label={`Previous ${view}`} disabled={atStart} onClick={()=>move(-1)}>‹</button><button onClick={onToday}>Today</button><button aria-label={`Next ${view}`} disabled={atEnd} onClick={()=>move(1)}>›</button></div></div>
+ {!hideToolbar&&<div className="toolbar horizontal-toolbar"><CalendarDateNavigation date={active} onChange={onNavigate}><h2 aria-live="polite" aria-label={view==='day'?full.format(active):weekHeading(start,dates[6])}><span className="wide-date" aria-hidden="true">{view==='day'?full.format(active):weekHeading(start,dates[6])}</span><span className="compact-date" aria-hidden="true">{view==='day'?compact.format(active):weekHeading(start,dates[6])}</span></h2></CalendarDateNavigation><div className="navigation"><button aria-label={`Previous ${view}`} disabled={atStart} onClick={()=>move(-1)}>‹</button><button onClick={onToday}>Today</button><button aria-label={`Next ${view}`} disabled={atEnd} onClick={()=>move(1)}>›</button></div></div>}
 
  <div className="horizontal-swipe" role="region" aria-label={`Swipe ${view} calendar`} tabIndex={0} onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{pointer.current=null}} onWheel={wheel} onClickCapture={e=>{if(ignoreClick.current){ignoreClick.current=false;e.preventDefault();e.stopPropagation()}}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}}>
- {view==='week'&&<div ref={weekScroll} className="week-scroll" role="region" aria-label="Week dates; scroll horizontally to see all seven days" tabIndex={0}><div className="rolling-week">{dates.map(d=><article key={dateKey(d)} className={`week-column ${dateKey(d)===dateKey(active)?'chosen':''}`} data-date={dateKey(d)}><button aria-label={`Select ${dateKey(d)}`} aria-pressed={dateKey(d)===dateKey(active)} aria-current={dateKey(d)===dateKey(today)?'date':undefined} onClick={()=>onDate(d)}><small>{short.format(d)}</small><strong>{d.getMonth()+1}/{d.getDate()}</strong><small className="week-lunar">{dateLabels(d).compact}</small></button><div className="week-preview"><DatePillarLine date={d} zone={settings.zone}/>{note(d)&&<p className="week-note">{note(d)}</p>}<ShenshaPreview date={d} settings={settings}/></div></article>)}</div></div>}
+ {view==='week'&&<div ref={weekScroll} className="week-scroll" role="region" aria-label="Week dates; scroll horizontally to see all seven days" tabIndex={0}><div className="rolling-week">{dates.map(d=><article key={dateKey(d)} className={`week-column ${dateKey(d)===dateKey(active)?'chosen':''}`} data-date={dateKey(d)}><button aria-label={`Select ${dateKey(d)}`} aria-pressed={dateKey(d)===dateKey(active)} aria-current={dateKey(d)===dateKey(today)?'date':undefined} onClick={()=>onDate(d)}><small>{short.format(d)}</small><strong>{d.getMonth()+1}/{d.getDate()}</strong><small className="week-lunar">{dateLabels(d).compact}</small></button><div className="week-preview"><DatePillarLine date={d} zone={settings.zone}/>{splitNoteTitle(note(d)).title&&<strong className="week-note-title">{splitNoteTitle(note(d)).title}</strong>}{splitNoteTitle(note(d)).body&&<p className="week-note">{splitNoteTitle(note(d)).body}</p>}<ShenshaPreview date={d} settings={settings} expanded={expandedShensha}/></div></article>)}</div></div>}
  {view==='day'&&<div className="focused-day" data-focused-date={dateKey(active)}>{details}</div>}
  </div></div>
 }

@@ -63,8 +63,11 @@ export async function passwordRoute(ctx){
   let matches;try{matches=await verifyPassword(data.password,users[0]?.password_hash||dummy);}catch{fail(503,'Password sign-in is unavailable in this runtime.');}
   if(users.length!==1||!matches)fail(401,'Incorrect username or password.');
   const bearer=randomToken(),user=users[0],expires=time+3600;
+  // Legacy lowercase-only accounts adopt the spelling entered on a successful login.
+  // Later case-insensitive logins do not overwrite a saved display spelling.
+  await query('UPDATE c182_users SET display_username=? WHERE account=? AND display_username IS NULL AND password_hash=? AND disabled=0',[data.username,user.account,user.password_hash]);
   // Bind session creation to the exact verified credential, including concurrent recovery.
-  const inserted=await query('INSERT INTO c182_sessions(hash,account,login,expires) SELECT ?,account,username,? FROM c182_users WHERE account=? AND password_hash=? AND disabled=0 RETURNING account,login,expires',[await digest(bearer),expires,user.account,user.password_hash]);
+  const inserted=await query('INSERT INTO c182_sessions(hash,account,login,expires) SELECT ?,account,COALESCE(display_username,username),? FROM c182_users WHERE account=? AND password_hash=? AND disabled=0 RETURNING account,login,expires',[await digest(bearer),expires,user.account,user.password_hash]);
   if(inserted.length!==1)fail(401,'Sign in again.');
   const bound=await query('INSERT INTO c182_password_sessions SELECT ?,account,credential_version,? FROM c182_users WHERE account=? AND password_hash=? AND disabled=0 RETURNING hash',[await digest(bearer),expires,user.account,user.password_hash]);
   if(bound.length!==1)fail(401,'Sign in again.');
@@ -82,11 +85,11 @@ export async function passwordRoute(ctx){
   if((await query('SELECT account FROM c182_users WHERE invitation_hash=?',[codeHash])).length)fail(403,'The code is invalid, expired or already used.');
   const hashed=await hash(data.password),account=`c182-${randomToken()}`;
   let inserted;
-  try{inserted=await query('INSERT INTO c182_users(account,username,password_hash,invitation_hash) SELECT ?,?,?,hash FROM c182_invitations WHERE hash=? AND kind=? AND expires>? AND NOT EXISTS (SELECT 1 FROM c182_users WHERE invitation_hash=?) RETURNING account',[account,username,hashed,codeHash,kind,time,codeHash]);}
+  try{inserted=await query('INSERT INTO c182_users(account,username,display_username,password_hash,invitation_hash) SELECT ?,?,?,?,hash FROM c182_invitations WHERE hash=? AND kind=? AND expires>? AND NOT EXISTS (SELECT 1 FROM c182_users WHERE invitation_hash=?) RETURNING account',[account,username,data.username,hashed,codeHash,kind,time,codeHash]);}
   catch{fail(409,'The invitation or username is no longer available.');}
   if(inserted.length!==1)fail(403,'The code is invalid, expired or already used.');
   await query('DELETE FROM c182_invitations WHERE hash=?',[codeHash]);
-  return json({created:true,username}); // Explicit sign-in, no credentials persisted by the browser.
+  return json({created:true,username:data.username}); // Explicit sign-in, no credentials persisted by the browser.
  }
  const hashed=await hash(data.password);
  // Claim the recovery capability once before modifying credentials. If a later storage

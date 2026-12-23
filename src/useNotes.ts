@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {noteStore} from './storage'
-import type {ImportData,Note} from './notes'
+import type {ImportData,ImportMode,Note} from './notes'
 const {readNotes,saveNotes,exportBackup,importNotes}=noteStore
 export function useNotes(){
   const [notes,setNotes]=useState<Record<string,Note>>({})
@@ -51,16 +51,17 @@ export function useNotes(){
     }catch{setStatus('Could not export backup. Please retry.')}
     finally{setBusy(false)}
   }
-  async function restore(data:ImportData,replace:boolean){
+  async function restore(data:ImportData,mode:ImportMode){
     if(busy||!ready||dirty)throw new Error('Save all drafts before importing.')
     setBusy(true)
     try{
-      const count=await importNotes(data,replace)
+      const count=await importNotes(data,mode)
       const rows=await readNotes()
       setNotes(Object.fromEntries(rows.map(note=>[note.date,note])))
       setDrafts({})
       setStatus(`${count} notes imported on this device.`)
       window.dispatchEvent(new Event('calendar-note-saved'))
+      return count
     }catch(error){setStatus('Could not complete import. Reload to check saved notes.');throw error}
     finally{setBusy(false)}
   }

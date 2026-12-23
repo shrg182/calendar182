@@ -1,4 +1,4 @@
-async function openProfile(page,section='Shensha settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
+async function openProfile(page,section='Chart indicator settings'){await page.locator('header button').waitFor();const entry=page.getByRole('button',{name:'Profile',exact:true});if(await entry.isVisible())await entry.click();await page.getByRole('navigation',{name:'Profile sections'}).getByRole('button',{name:section,exact:true}).click()}
 // Real browser/app/SQLite protocol; GitHub identity and remote storage are synthetic.
 const assert=require('node:assert/strict');
 const {createServer}=require('node:http');
@@ -51,7 +51,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const a=await workspace(),peer=await workspace(),b=await workspace(202);
   const aSync=a.page.getByRole('complementary',{name:'Cloud synchronization',exact:true});
   await a.editor.fill('Cloud synthetic note 测试');await a.page.getByRole('button',{name:'Save',exact:true}).click();
-  await a.page.getByText('Saved.',{exact:true}).waitFor();
+  await a.page.getByText('Saved',{exact:true}).waitFor();
   await peer.page.getByRole('button',{name:'Sync now',exact:true}).click();
   await peer.page.waitForFunction(()=>document.querySelector('#daily-note')?.value==='Cloud synthetic note 测试');
   assert.equal(await b.editor.inputValue(),'');
@@ -59,18 +59,18 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await a.editor.fill('Updated remote note');await a.page.getByRole('button',{name:'Save',exact:true}).click();
   await peer.page.getByRole('button',{name:'Sync now',exact:true}).click();assert.equal(await peer.editor.inputValue(),'peer private draft');
   // Save a cloud settings change and observe it independently.
-  await openProfile(a.page,'Shensha settings');
+  await openProfile(a.page,'Chart indicator settings');
   await a.page.getByLabel('Calculation time zone',{exact:true}).fill('America/Detroit');
   const uploadedSettings=a.page.waitForResponse(r=>r.url()===base+'/api/shensha'&&r.request().method()==='POST'&&r.status()===200,{timeout:30000});
-  await a.page.getByRole('button',{name:'Save Shensha selections',exact:true}).click();await uploadedSettings;
-  await aSync.getByText('Saved notes and Shensha settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
+  await a.page.getByRole('button',{name:'Save Chart indicators selections',exact:true}).click();await uploadedSettings;
+  await aSync.getByText('Saved notes and Chart indicator settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
   await a.page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   await a.page.evaluate(async()=>{await navigator.serviceWorker.ready});
   await a.page.getByRole('complementary',{name:'Offline availability',exact:true}).getByText('Offline app ready. Saved local notes can reopen in this browser without a connection.',{exact:true}).waitFor();
   const abortNetwork=route=>route.abort();
   if(process.env.TEST_ENGINE==='webkit')await a.context.route('**/*',abortNetwork);else await a.context.setOffline(true);
   await a.editor.fill('offline cloud queue');await a.page.getByRole('button',{name:'Save',exact:true}).click();
-  await a.page.getByText('Saved.',{exact:true}).waitFor();
+  await a.page.getByText('Saved',{exact:true}).waitFor();
   if(process.env.TEST_ENGINE!=='webkit'){await a.page.reload();await a.page.getByRole('button',{name:'Day',exact:true}).click()}
   assert.equal(await a.editor.inputValue(),'offline cloud queue');
   await openProfile(a.page,'Education');await a.page.getByRole('article',{name:'Tutorial'}).getByRole('link',{name:'1. The project map',exact:true}).click();await a.page.getByRole('article',{name:'Tutorial'}).getByRole('heading',{name:/The project map/}).waitFor();await a.page.getByRole('button',{name:'Back to calendar',exact:true}).click();
@@ -80,9 +80,9 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const acceptedOffline=()=>h.db.prepare('SELECT text FROM c182_changes WHERE account=? ORDER BY revision DESC LIMIT 1').get('github-101')?.text==='offline cloud queue';
   if(process.env.TEST_ENGINE==='webkit')await a.page.getByRole('button',{name:'Sync now',exact:true}).click();else await a.page.getByRole('button',{name:'Sign in again with GitHub',exact:true}).click();
   await new Promise((resolve,reject)=>{const deadline=Date.now()+30000;function check(){if(acceptedOffline())resolve();else if(Date.now()>deadline)reject(Error('Offline edit was not accepted'));else setTimeout(check,50)}check()});
-  await a.page.getByRole('complementary',{name:'Cloud synchronization',exact:true}).getByText('Saved notes and Shensha settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
+  await a.page.getByRole('complementary',{name:'Cloud synchronization',exact:true}).getByText('Saved notes and Chart indicator settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
   const rows=h.db.prepare('SELECT text FROM c182_changes WHERE account=? ORDER BY revision DESC').all('github-101');assert.equal(rows[0].text,'offline cloud queue');
-  await openProfile(a.page,'Shensha settings');
+  await openProfile(a.page,'Chart indicator settings');
   assert.equal(await a.page.getByLabel('Calculation time zone',{exact:true}).inputValue(),'America/Detroit');
   assert.equal(await a.page.getByText('Computer service & backups',{exact:true}).count(),0);
   await openProfile(a.page,'Backups & data');const panel=a.page.locator('.portable-exports');assert.equal(await panel.getByLabel('Enable export reminders',{exact:false}).count(),1);

@@ -50,3 +50,40 @@ test('Calendar182 restore preserves deleted records and history without replayin
  assert.ok(after.history.some(note=>note.text==='New local value'))
  assert.equal(after.outbox.length,before.outbox.length+imported)
 })
+
+test('merge appends different text, retains history, skips repeats and ignores deletions',async()=>{
+ const date='2027-01-12';await saveNote(date,'Existing note')
+ const data=parseBackup(legacy('Imported part',date))
+ assert.equal(await importNotes(data,'merge'),1)
+ const merged=(await readNotes()).find(note=>note.date===date)!
+ assert.equal(merged.text,'Existing note\n\n--- Imported note ---\n\nImported part')
+ assert.ok((await exportBackup()).history.some(note=>note.date===date&&note.text==='Existing note'))
+ assert.equal(await importNotes(data,'merge'),0)
+ const deletion={...data.notes[0],text:'',deleted:true,operationId:'merge-deletion'}
+ assert.equal(await importNotes({notes:[deletion],history:[]},'merge'),0)
+ assert.equal((await readNotes()).find(note=>note.date===date)?.text,merged.text)
+ const fresh=parseBackup(legacy('Fresh note','2027-01-13'))
+ assert.equal(await importNotes(fresh,'merge'),1)
+ await saveNote('2027-01-14','Old');await saveNote('2027-01-14','',true)
+ assert.equal(await importNotes(parseBackup(legacy('Restored','2027-01-14')),'merge'),1)
+})
+test('oversized merge rolls back every note, history and outbox change',async()=>{
+ await saveNote('2027-01-15','a'.repeat(15000));const before=await exportBackup()
+ const data=parseBackup(legacy('b'.repeat(6000),'2027-01-15'))
+ data.notes.unshift(parseBackup(legacy('Must roll back','2027-01-16')).notes[0])
+ await assert.rejects(importNotes(data,'merge'),/exceeds 20,000/)
+ const after=await exportBackup();assert.deepEqual(after.notes,before.notes);assert.deepEqual(after.history,before.history);assert.deepEqual(after.outbox,before.outbox)
+})
+
+
+test('matching synchronized versions tolerate device-local timestamp differences',async()=>{
+ await saveNote('2027-02-12','Same synchronized content')
+ const before=await exportBackup(),original=before.notes.find(note=>note.date==='2027-02-12')!
+ const incoming={...original,createdAt:'2020-01-01T12:00:00Z',updatedAt:'2020-01-02T12:00:00Z'}
+ const fresh=parseBackup(legacy('New from backup','2027-02-13'))
+ fresh.history.push(incoming)
+ assert.equal(await importNotes(fresh,'keep'),1)
+ const after=await exportBackup()
+ assert.deepEqual(after.notes.find(note=>note.date===original.date),original)
+ assert.equal(after.notes.find(note=>note.date==='2027-02-13')?.text,'New from backup')
+})

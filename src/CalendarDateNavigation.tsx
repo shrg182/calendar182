@@ -1,0 +1,9 @@
+import {useId,useState} from 'react'
+import type {ReactNode} from 'react'
+import {MIN_YEAR,MAX_YEAR} from './calendar'
+import {chooseYearMonth} from './calendarNavigation'
+const months=Array.from({length:12},(_,month)=>new Intl.DateTimeFormat('en-US',{month:'long'}).format(new Date(2026,month,1)))
+export function CalendarDateNavigation({date,yearOnly=false,onChange,children}:{date:Date;yearOnly?:boolean;onChange:(date:Date)=>void;children:ReactNode}){
+ const [open,setOpen]=useState(false),[year,setYear]=useState(String(date.getFullYear())),[month,setMonth]=useState(date.getMonth()),id=useId()
+ return <div className="calendar-date-navigation"><button className="calendar-heading-button" aria-expanded={open} aria-label="Choose year and month" onClick={()=>{setYear(String(date.getFullYear()));setMonth(date.getMonth());setOpen(!open)}}>{children}<span aria-hidden="true"> ▾</span></button>{open&&<form className="calendar-date-picker" aria-label="Choose calendar period" onSubmit={event=>{event.preventDefault();const value=Number(year);if(!Number.isInteger(value)||value<MIN_YEAR||value>MAX_YEAR)return;onChange(chooseYearMonth(date,value,month));setOpen(false)}} onKeyDown={event=>{if(event.key==='Escape')setOpen(false)}}><label>Year<input aria-label="Calendar year" type="number" required min={MIN_YEAR} max={MAX_YEAR} step="1" list={id} value={year} onChange={event=>setYear(event.target.value)}/></label><datalist id={id}>{Array.from({length:11},(_,i)=>date.getFullYear()+i-5).filter(y=>y>=MIN_YEAR&&y<=MAX_YEAR).map(y=><option key={y} value={y}/>)}</datalist>{!yearOnly&&<label>Month<select aria-label="Calendar month" value={month} onChange={event=>setMonth(Number(event.target.value))}>{months.map((name,i)=><option value={i} key={name}>{name}</option>)}</select></label>}<button type="submit">Go</button><button type="button" onClick={()=>setOpen(false)}>Cancel</button></form>}</div>
+}

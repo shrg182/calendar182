@@ -10,6 +10,6 @@ export function NoteSaveStatus({status,dirty}:{status:string;dirty:boolean}){
   const timer=window.setTimeout(()=>setDismissed(status),3000)
   return ()=>window.clearTimeout(timer)
  },[status,saved])
- const message=saved?(dismissed===status?'':'Saved.'):status==='No unsaved note changes.'||status==='Unsaved changes'&&!dirty?'':status
+ const message=saved?(dismissed===status?'':'Saved'):status==='No unsaved note changes.'||status==='Unsaved changes'&&!dirty?'':status
  return <p id="note-save-status" className="notebook-status" role="status">{message}</p>
 }
