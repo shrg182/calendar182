@@ -1,3 +1,4 @@
+import {entryRoute} from './entryRoutes.mjs';
 import {passwordRoute,appAccountPattern} from './passwordAuth.mjs';
 import {validateSettings} from '../../src/shensha.ts';
 
@@ -183,6 +184,7 @@ export function createService({query: injectedQuery = undefined, fetcher = fetch
       const session = sessions[0], account = session.account;
       const expected = request.headers.get('X-Calendar-Account');
       if (expected && expected !== account) fail(401, 'Reconnect the same account. Your local changes are retained.');
+      if(url.pathname.startsWith('/api/v2/'))return await entryRoute({request,path:url.pathname,env,account,query,readJson,json,fail,epoch});
       if(url.pathname==='/api/invitations'){const response=await passwordRoute({...authContext,session});if(response)return response;}
       if (url.pathname === '/api/session' && request.method === 'GET') return json(await sessionData(session));
       if (url.pathname === '/auth/logout' && request.method === 'POST') { await query('DELETE FROM c182_sessions WHERE hash=?', [hash]); return json({signedOut: true}); }

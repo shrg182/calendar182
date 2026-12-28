@@ -67,7 +67,7 @@ export function PortableExports({checkedSettings,blocked}:{checkedSettings:()=>S
  const due=state?.enabled&&state.dueAt&&clock>=Date.parse(state.dueAt)
  return <section className="portable-exports" aria-labelledby="portable-title" aria-busy={busy}>
   <h3 id="portable-title">Scheduled portable exports</h3>
-  <p>Complete saved notes, retained history and saved Chart indicator settings in one JSON archive. Readable personal data; credentials and unsaved drafts are excluded.</p>
+  <p>Complete saved notes, retained history and saved Chart settings in one JSON archive. Readable personal data; credentials and unsaved drafts are excluded.</p>
   {state&&<>
    <label><input type="checkbox" checked={enabled} disabled={busy} onChange={event=>setEnabled(event.target.checked)}/>{account?' Enable automatic exports':' Enable export reminders'}</label>
    <label htmlFor="portable-frequency">Frequency</label><select id="portable-frequency" value={frequency} disabled={busy} onChange={event=>setFrequency(event.target.value as ExportFrequency)}><option value="monthly">Monthly (recommended)</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select>
@@ -79,7 +79,7 @@ export function PortableExports({checkedSettings,blocked}:{checkedSettings:()=>S
    {(state.error||state.workerFailed)&&<p role="alert">Portable export failed. Previous archives are retained. Check the destination and retry Export now; the scheduler also retries overdue exports.</p>}
    <div className="note-actions"><button disabled={busy} onClick={()=>void configure()}>Save export schedule</button><button disabled={busy||(!account&&blocked)||Boolean(account&&!state.destinationConfigured)} onClick={()=>void exportNow()}>Export now</button></div>
   </>}
-  <p>Restore notes using Import notes backup, then select the same archive under Import Chart indicator settings to review and replace settings separately. Earlier settings versions remain in the archive for recovery.</p>
+  <p>Restore notes using Import notes backup, then select the same archive under Import Chart settings to review and replace settings separately. Earlier settings versions remain in the archive for recovery.</p>
   {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
  </section>
 }

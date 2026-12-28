@@ -1,6 +1,6 @@
 # Multiple note entries per date — proposed design
 
-December 23, 2026. Specification for review; multiple-entry storage and migration are not implemented. The current one-note-per-date system remains active. Health records and Tasks & reminders are display-only “Coming later” placeholders in Month/Week's right panel.
+December 23, 2026. Specification for review; multiple-entry storage and migration are not implemented. The current one-note-per-date system remains active. Health records and Tasks & reminders are display-only placeholders in Month/Week's right panel.
 
 ## Interface
 
@@ -10,7 +10,7 @@ Right: selected Gregorian date, lunar date and 干支; a list of note entries sh
 
 + New entry creates an unsaved draft for the selected date and focuses its title/body fields; it must not clear another entry's draft or create a saved empty record. Each entry has Save, Edit and recoverable Delete. Switching dates or entries retains drafts. Clearly label whether Save saves the current entry or all drafts; retain a separate Save all action if changing the current save-all convention. Open Day view provides a wider list/editor. Mobile stacks panels with readable controls and intentional Week scrolling.
 
-Use Notes as the initial working category. Do not offer Health/Task creation, collect category-specific data, or imply reminders are scheduled. Placeholders are noninteractive and say Coming later.
+Use Notes as the initial working category. Do not offer Health/Task creation, collect category-specific data, or imply reminders are scheduled. Placeholders are noninteractive; the owner requested no Coming later text.
 
 ## Entry model
 
@@ -45,7 +45,7 @@ Search title and body, display date/title/time and open the exact entry. Sort da
 
 ## Isolated implementation checkpoints
 
-- [ ] Inventory legacy storage, backups, sync APIs, exports and clients; finalize ID mapping and version contract.
+- [x] Inventory legacy storage, backups, sync APIs, exports and clients; finalize ID mapping and version contract. See [Entry v2 contract](ENTRY_V2_CONTRACT.md).
 - [ ] Implement migration with fixtures for plain notes, Markdown titles, tombstones, histories, pending operations and multiple devices.
 - [ ] Implement entry CRUD/history locally and the list/editor/+ New entry interface.
 - [ ] Implement versioned backend and sync, duplicate-operation acknowledgement, conflict handling and account isolation.

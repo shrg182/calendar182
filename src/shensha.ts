@@ -42,9 +42,9 @@ export function targetsFor(id:ItemId):string[]{
 }
 export function emptySettings():ShenshaSettings{return {version:1,zone:'',birth:{year:'',month:'',day:'',hour:''},selections:Object.fromEntries(items.map(([id])=>[id,{enabled:false,targets:[]}])) as unknown as Selections}}
 export function validateSettings(raw:unknown):ShenshaSettings{
- if(!raw||typeof raw!=='object')throw Error('Invalid Chart indicator settings.')
+ if(!raw||typeof raw!=='object')throw Error('Invalid Chart settings.')
  const value=raw as ShenshaSettings
- if(value.version!==1||typeof value.zone!=='string'||value.zone.length>100||!value.selections||typeof value.selections!=='object')throw Error('Invalid Chart indicator settings.')
+ if(value.version!==1||typeof value.zone!=='string'||value.zone.length>100||!value.selections||typeof value.selections!=='object')throw Error('Invalid Chart settings.')
  if(value.zone)new Intl.DateTimeFormat('en',{timeZone:value.zone}).format(0)
  const result=emptySettings();result.zone=value.zone
  // Missing birth fields are valid legacy settings; preserve existing selections.

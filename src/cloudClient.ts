@@ -22,7 +22,7 @@ export function createCloudClient(base:string,storage:Storage,fetcher:typeof fet
   const response=await fetcher(`${base}${path}`,{method:body===undefined?'GET':'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000),headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(bearer?{'Authorization':`Bearer ${bearer}`} : {}),...(account?{'X-Calendar-Account':account}:{})},body:body===undefined?undefined:JSON.stringify(body)})
   if(!response.ok){
    // Do not echo unexpected upstream content or authentication payloads.
-   throw new ComputerApiError(response.status,(path==='/auth/password'&&response.status===401)?'Incorrect username or password.':(path==='/auth/register'&&response.status===409)?'Username or invitation unavailable.':(['/auth/register','/auth/recover'].includes(path)&&response.status===403)?'The code is invalid, expired or already used.':response.status===400?'Check the username, password length and code.':response.status===401?'Sign in with the same account to resume. Local changes and drafts are retained.':response.status===409?'Account or service changed. Export a backup before investigating; local changes are retained.':response.status===429?'Too many sign-in attempts. Wait one minute and retry.':`Cloud sync unavailable (${response.status}). Local changes are retained.`)
+   throw new ComputerApiError(response.status,(path==='/api/invitations'&&response.status===404)?'No active account with that username exists in this workspace. Check the username or register it here using an invitation code.':(path==='/auth/password'&&response.status===401)?'Incorrect username or password.':(path==='/auth/register'&&response.status===409)?'Username or invitation unavailable.':(['/auth/register','/auth/recover'].includes(path)&&response.status===403)?'The code is invalid, expired or already used.':response.status===400?'Check the username, password length and code.':response.status===401?'Sign in with the same account to resume. Local changes and drafts are retained.':response.status===409?'Account or service changed. Export a backup before investigating; local changes are retained.':response.status===429?'Too many sign-in attempts. Wait one minute and retry.':`Cloud sync unavailable (${response.status}). Local changes are retained.`)
   }
   return response.json()
  }
@@ -49,6 +49,16 @@ export function createCloudClient(base:string,storage:Storage,fetcher:typeof fet
   options:async()=>{try{const value=await request('/auth/options',undefined,undefined,'') as {passwordLogin?:boolean};return value.passwordLogin===true}catch{return false}},
   register:(invitation:string,username:string,password:string)=>request('/auth/register',{invitation,username,password},undefined,''),
   recover:(recovery:string,password:string)=>request('/auth/recover',{recovery,password},undefined,''),
+  reconnectLocalOwner:async(expected:ComputerSession)=>{
+   const service=new URL(base)
+   if(service.protocol!=='http:'||service.hostname!=='127.0.0.1'||!['8781','8782'].includes(service.port)||expected.account!=='github-900000001')throw Error('Local owner reconnect is available only in the local test workspace.')
+   const response=await fetcher(`${base}/local-owner-session`,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)})
+   if(!response.ok)throw Error('Could not reconnect the local owner. Local changes and drafts are retained.')
+   const result=await response.json() as {token:string}
+   if(!tokenPattern.test(result.token))throw Error('Invalid local owner response.')
+   const session=parseCloudSession(await request('/api/session',undefined,expected.account,result.token))
+   return establish({...session,token:result.token},expected)
+  },
   passwordSignIn:async(username:string,password:string,expected?:ComputerSession)=>{const result=await request('/auth/password',{username,password},undefined,'') as CloudSession&{token:string};return establish(result,expected)},
 session:async()=>{const value=parseCloudSession(await api('session'));remember(value);return value},install:()=>setSyncTransport(api)}
 }

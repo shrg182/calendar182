@@ -4,12 +4,17 @@ export const MAX_YEAR = 2100
 export function dateKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
 }
-export function monthDates(year: number, month: number): (Date|null)[] {
+export function monthDates(year: number, month: number, includeAdjacent=false): (Date|null)[] {
   const first = new Date(year, month, 1, 12)
   if(first.getFullYear()<MIN_YEAR || first.getFullYear()>MAX_YEAR) throw new RangeError('Unsupported year')
   const cells: (Date|null)[] = Array.from({length:first.getDay()},()=>null)
   for(let day=1; day<=new Date(year,month+1,0,12).getDate(); day++) cells.push(new Date(year,month,day,12))
   while(cells.length%7) cells.push(null)
+  if(includeAdjacent)return cells.map((date,index)=>{
+    if(date)return date
+    const adjacent=new Date(year,month,index-first.getDay()+1,12)
+    return adjacent.getFullYear()<MIN_YEAR||adjacent.getFullYear()>MAX_YEAR?null:adjacent
+  })
   return cells
 }
 // Pass civil components, never the device-local instant, to the UTC+8 calendar.

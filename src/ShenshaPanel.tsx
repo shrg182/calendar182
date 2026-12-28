@@ -16,7 +16,7 @@ function ShenshaSyncControls({model}:{model:Model}){
  const control=useContext(ComputerStorageContext)
  let message='Saved on this device only.'
  if(model.computer&&control){
-  message=model.syncState==='loading'?'Loading saved settings…':model.syncState==='conflict'?'Settings need conflict review below.':!control.enabled?'Sync paused. Saved settings stay on this device.':control.syncing?'Syncing saved settings…':control.syncError?`Sync unavailable. Saved settings are retained. ${control.syncError}`:model.syncState==='pending'?'Saved on this device · waiting to sync.':model.syncState==='synced'?'Chart indicator settings synced.':'Saved on this device · no settings uploaded yet.'
+  message=model.syncState==='loading'?'Loading saved settings…':model.syncState==='conflict'?'Settings need conflict review below.':!control.enabled?'Sync paused. Saved settings stay on this device.':control.syncing?'Syncing saved settings…':control.syncError?`Sync unavailable. Saved settings are retained. ${control.syncError}`:model.syncState==='pending'?'Saved on this device · waiting to sync.':model.syncState==='synced'?'Chart settings synced.':'Saved on this device · no settings uploaded yet.'
  }
  return <div className="shensha-sync-controls">{model.computer&&control&&<button type="button" aria-label="Sync Chart indicators now" disabled={!model.ready||model.busy||!control.canSync} onClick={control.syncNow}>Sync now</button>}<p role="status" aria-label="Chart indicators synchronization status">{message}</p></div>
 }
@@ -46,7 +46,7 @@ export function ShenshaSettingsPanel({model}:{model:Model}){
  async function save(){if(await model.save()){if(pendingDefaults)display.set({...display.value,defaults:pendingDefaults});setPendingDefaults(undefined)}}
  async function reload(){if(pendingDefaults&&!model.dirty&&!window.confirm('Discard the unsaved reset and load saved settings?'))return;if(await model.reload())setPendingDefaults(undefined)}
  function resetAll(){
-  if(!window.confirm('Reset all Chart indicator settings in the editor? Clear four pillars, 旬, all selections, targets, nature choices and custom names; use the device time zone and restore calendar 命／运 defaults to On. Notes, account details and date-specific overrides are kept. Save to apply, or Load saved selections to undo.'))return
+  if(!window.confirm('Reset all Chart settings in the editor? Clear four pillars, 旬, all selections, targets, nature choices and custom names; use the device time zone and restore calendar 命／运 defaults to On. Notes, account details and date-specific overrides are kept. Save to apply, or Load saved selections to undo.'))return
   const next=emptySettings();next.xun='';for(const [id] of items)next.selections[id].effect='unclassified'
   model.setDraft(next);setPendingDefaults({ming:true,yun:true});setSearch('')
  }
@@ -57,16 +57,16 @@ export function ShenshaSettingsPanel({model}:{model:Model}){
   model.setDraft({...model.draft,selections})
  }
  function describe(value:ShenshaSettings){return <><p>Time zone: {value.zone||'Device time zone'}</p><p>Four pillars: {Object.values(value.birth).filter(Boolean).join('、')||'None'} · 空亡用旬: {value.xun||'未输入'}</p><ul>{items.map(([id])=>{const rule=value.selections[id];return <li key={id}>{shenshaName(id,value)}: {rule.enabled?'On':'Off'} · {rule.targets.join('、')||'No targets'} · {originLabels[rule.origin||'unclassified']}{rule.effect?' · '+rule.effect:''}</li>})}</ul></>}
- return <section className="shensha-settings" aria-label="Chart indicator settings"><h2>Chart indicators · 神煞</h2>
- <p>Enable an item, then choose its matching targets. Turning it off retains its targets. {model.computer?'Saved selections sync with this account when synchronization is enabled.':'These selections are saved in this browser only.'} Chart indicator settings are separate from notes backups.</p>
+ return <section className="shensha-settings" aria-label="Chart settings"><h2>Chart indicators · 神煞</h2>
+ <p>Enable an item, then choose its matching targets. Turning it off retains its targets. {model.computer?'Saved selections sync with this account when synchronization is enabled.':'These selections are saved in this browser only.'} Chart settings are separate from notes backups.</p>
  <fieldset className="shensha-editor" disabled={!model.ready||model.busy}><label>Calculation time zone <input value={model.draft.zone} placeholder="Device time zone (leave blank)" onChange={e=>model.setDraft({...model.draft,zone:e.target.value.trim()})}/></label>
  <p>Use an IANA name such as America/Detroit or Asia/Shanghai. Blank uses this device’s time zone.</p>
  <section className="shensha-controls" aria-label="Chart indicators controls"><h3>神煞操作 · Chart indicators controls</h3>
  <div role="group" aria-label="Settings actions"><h4>Settings · 设置</h4><div className="note-actions"><button onClick={()=>void save()}>Save Chart indicators selections</button><button onClick={()=>void reload()}>Load saved selections</button><button type="button" onClick={resetSelections}>Reset selections</button></div></div>
  <div role="group" aria-label="Transfer actions"><h4>Transfer · 传输</h4><ShenshaBackupPanel model={{...model,dirty:model.dirty||Boolean(pendingDefaults)}}/><ShenshaSyncControls model={model}/></div>
  <div role="group" aria-label="Calendar display defaults"><h4>Calendar defaults · 日历默认显示</h4><ShenshaDisplayControls draftDefaults={pendingDefaults} onDefaultsChange={pendingDefaults?setPendingDefaults:undefined}/></div>
- <div className="shensha-reset-all"><button type="button" onClick={resetAll}>Reset all Chart indicator settings</button></div>
- {(model.dirty||pendingDefaults)&&<p>Unsaved Chart indicator settings. Save to apply, or Load saved selections to undo.</p>}<p role="status">{model.status}</p>
+ <div className="shensha-reset-all"><button type="button" onClick={resetAll}>Reset all Chart settings</button></div>
+ {(model.dirty||pendingDefaults)&&<p>Unsaved Chart settings. Save to apply, or Load saved selections to undo.</p>}<p role="status">{model.status}</p>
  </section>
  <FourPillarShensha model={model}/>
  <label>Find Chart indicators <input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
@@ -77,7 +77,7 @@ export function ShenshaSettingsPanel({model}:{model:Model}){
  {!items.some(([id,name])=>(id+' '+name+' '+(model.draft.selections[id].name||'')).toLowerCase().includes(search.toLowerCase()))&&<p role="status">No matching Chart indicators.</p>}
 
  </fieldset>
- {model.conflict&&<section aria-label="Chart indicators sync conflict"><h3>Review Chart indicator settings conflict</h3><p>Another device saved different settings. Export your local settings to keep a separate copy before choosing. This replaces the complete settings version, including retained birth data.</p><details><summary>This device’s saved settings</summary>{describe(model.saved)}</details><details><summary>Computer settings</summary>{model.conflict.settings&&describe(model.conflict.settings)}</details><button disabled={model.dirty} onClick={()=>void model.resolveConflict('local')}>Keep this device’s settings</button><button disabled={model.dirty} onClick={()=>void model.resolveConflict('remote')}>Use computer settings</button></section>}
+ {model.conflict&&<section aria-label="Chart indicators sync conflict"><h3>Review Chart settings conflict</h3><p>Another device saved different settings. Export your local settings to keep a separate copy before choosing. This replaces the complete settings version, including retained birth data.</p><details><summary>This device’s saved settings</summary>{describe(model.saved)}</details><details><summary>Computer settings</summary>{model.conflict.settings&&describe(model.conflict.settings)}</details><button disabled={model.dirty} onClick={()=>void model.resolveConflict('local')}>Keep this device’s settings</button><button disabled={model.dirty} onClick={()=>void model.resolveConflict('remote')}>Use computer settings</button></section>}
 
  <details><summary>Chart indicators calculation conventions</summary><p>Matches use manually selected targets, not birth-chart inference. Year changes at 立春; month changes at the twelve 节. Year/month boundaries use estimated solar-term times evaluated at local noon. Day changes at midnight. Both 子 segments use that civil date’s day stem. Hour results require the same item to match at least two year/month/day pillars. Counts are per item and pillar. 空亡 is a moderating influence, not cancellation. Other matches retain their selected nature colors and strength; no percentage reduction is assigned. This is traditional rule matching, not a prediction.</p></details></section>
 }

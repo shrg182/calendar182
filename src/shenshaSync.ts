@@ -32,7 +32,7 @@ export async function settingsTransaction(update?:(state:SettingsState)=>Setting
    result=update?update(state):state;store.put(result,'current')
   }catch(e){error=e;tx.abort()}}
   tx.oncomplete=()=>{db.close();resolve(result)}
-  tx.onabort=()=>{db.close();reject(error||tx.error||Error('Could not save Chart indicator settings.'))}
+  tx.onabort=()=>{db.close();reject(error||tx.error||Error('Could not save Chart settings.'))}
  })
 }
 export async function saveComputerSettings(settings:ShenshaSettings,generation:number,resolveConflict?:'local'|'remote'){
@@ -50,14 +50,14 @@ export async function saveComputerSettings(settings:ShenshaSettings,generation:n
 export function parseRemoteSettings(value:unknown,epoch:string):RemoteSettings{
  if(!value||typeof value!=='object')throw Error('Invalid settings response.')
  const remote=value as RemoteSettings&{epoch:string}
- if(remote.epoch!==epoch)throw Error('Service identity changed. Chart indicator settings are retained on this device.')
+ if(remote.epoch!==epoch)throw Error('Service identity changed. Chart settings are retained on this device.')
  if(!Number.isSafeInteger(remote.revision)||remote.revision<0||(remote.revision===0)!==(remote.settings===null))throw Error('Invalid settings revision.')
  return {revision:remote.revision,settings:remote.settings===null?null:validateSettings(remote.settings)}
 }
 const equal=(a:ShenshaSettings,b:ShenshaSettings)=>JSON.stringify(validateSettings(a))===JSON.stringify(validateSettings(b))
 export async function syncShensha(session:ComputerSession){
  let state=await settingsTransaction(current=>{
-  if(current.epoch&&current.epoch!==session.epoch)throw Error('Service identity changed. Chart indicator settings are retained on this device.')
+  if(current.epoch&&current.epoch!==session.epoch)throw Error('Service identity changed. Chart settings are retained on this device.')
   return {...current,epoch:session.epoch}
  })
  if(!await readComputerSyncEnabled())return

@@ -215,3 +215,55 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .shared-category-content>section[hidden]{display:none}
 .shared-category-content h3{font-size:14px;font-weight:600;margin:0 0 14px}
 .shared-category-content .note-editor,.shared-category-content .shensha-day{margin-top:0}
+
+.entry-note-card{padding:16px 0;border-bottom:1px solid var(--border);min-width:0}
+.entry-note-card input,.entry-note-card textarea{display:block;width:100%;box-sizing:border-box;margin:10px 0}
+.entry-note-card textarea{min-height:180px;resize:vertical}
+.entry-save-actions{display:flex;align-items:center;gap:12px;margin:10px 0}
+.new-entry-action{display:block;width:100%;margin:16px 0}
+.below-calendar-details{margin-top:20px}
+.below-calendar-note+ .below-calendar-note{border-top:1px solid var(--border);margin-top:20px;padding-top:16px}
+.day-entry-readout,.day-entry-tools{border-top:1px solid var(--border);margin-top:24px;padding-top:20px}
+.day-entry-readout h3,.day-entry-tools h3{font-size:18px}
+.day-entry-readout h4{font-size:16px;margin:12px 0}
+.day-entry-readout article+article{border-top:1px solid var(--border);margin-top:20px;padding-top:16px}
+.day-entry-tools>button{margin:8px 8px 8px 0}
+.day-entry-tools summary{min-height:44px;padding-top:12px}
+.day-entry-tools details button{white-space:normal;overflow-wrap:anywhere}
+
+.calendar-entry-summaries{display:grid;gap:4px;min-width:0;margin:6px 0}
+.calendar-entry-summary{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:400;line-height:1.5;text-align:left}
+
+/* Note previews have their own quiet pad, separate from chart indicators. */
+.calendar-entry-summaries{gap:6px}
+.calendar-entry-summary{padding:7px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface,#fff);white-space:normal;box-sizing:border-box}
+.calendar-entry-heading{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;overflow-wrap:anywhere;font-weight:400}
+.calendar-entry-excerpt{display:none}
+@media(min-width:1280px){
+ .calendar-entry-heading{-webkit-line-clamp:2}
+ .calendar-entry-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.5}
+ .week-preview .calendar-entry-excerpt{-webkit-line-clamp:3}
+}
+
+/* Match desktop navigation rows to the selected-day category controls. */
+@media(min-width:1280px){
+ .month-workspace>.calendar-mode-nav{padding:20px;gap:10px}
+ .month-workspace .calendar-mode-nav button,
+ .month-workspace .calendar-mode-nav .month-view-controls button{
+  display:block;width:100%;min-height:44px;padding:12px;
+  border:0;border-radius:8px;background:var(--surface-subtle);color:var(--text);
+  font:inherit;font-size:14px;font-weight:400;line-height:1.5;text-align:left;box-shadow:none;
+ }
+ .month-workspace .calendar-mode-nav button:hover,
+ .month-workspace .calendar-mode-nav button[aria-pressed=true],
+ .month-workspace .calendar-mode-nav .month-view-controls button:hover,
+ .month-workspace .calendar-mode-nav .month-view-controls button[aria-pressed=true]{background:var(--selected);font-weight:400}
+ .month-workspace .sidebar-content-controls,
+ .month-workspace .sidebar-week-content,
+ .month-workspace .calendar-shortcuts{border-top:0;margin-top:10px;padding-top:8px;gap:10px}
+ .month-workspace .sidebar-content-controls .month-display{gap:10px}
+}
+
+.month-dates .date[data-outside-month=true] .month-date-number{color:#7c8982;font-weight:400}
+.month-dates .date[data-outside-month=true] .month-date-header small{color:#7c8982}
+.month-dates .date[data-outside-month=true].selected .month-date-header{background:var(--selected)}

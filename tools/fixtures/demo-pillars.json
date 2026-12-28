@@ -1,0 +1,14 @@
+[
+ {"demo":"01","year":"丙申","month":"丁亥","day":"庚午","hour":"","xun":"甲申"},
+ {"demo":"02","year":"癸未","month":"壬戌","day":"丁酉","hour":"","xun":"甲戌"},
+ {"demo":"03","year":"庚寅","month":"癸丑","day":"庚申","hour":"","xun":"甲子"},
+ {"demo":"04","year":"己巳","month":"丙辰","day":"乙未","hour":"","xun":"甲午"},
+ {"demo":"05","year":"壬申","month":"己未","day":"壬戌","hour":"丁酉","xun":"甲辰"},
+ {"demo":"06","year":"丁亥","month":"壬午","day":"乙丑","hour":"戊申","xun":"甲午"},
+ {"demo":"07","year":"甲戌","month":"己丑","day":"庚子","hour":"乙卯","xun":"甲辰"},
+ {"demo":"08","year":"癸丑","month":"甲申","day":"乙卯","hour":"甲戌","xun":"甲午"},
+ {"demo":"09","year":"甲辰","month":"辛亥","day":"壬午","hour":"辛丑","xun":"甲子"},
+ {"demo":"10","year":"癸卯","month":"戊戌","day":"己酉","hour":"庚辰","xun":"甲戌"},
+ {"demo":"11","year":"戊寅","month":"癸丑","day":"壬辰","hour":"乙卯","xun":"甲申"},
+ {"demo":"12","year":"癸酉","month":"庚辰","day":"乙亥","hour":"甲午","xun":"甲午"}
+]

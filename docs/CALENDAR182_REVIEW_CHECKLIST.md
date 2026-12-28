@@ -136,10 +136,10 @@ December 16 update: the owner chose Calendar182 username/password login so teste
 - [ ] Release compatible frontend/backend versions to an isolated HTTPS testing destination.
 - [x] Privately give each willing tester their own invitation and the test address; never request their passwords in chat.
 - [x] Verify real registration, account isolation, settings initialization, saved notes, and sign-out/sign-in.
-- [ ] Verify synchronization across two devices or independent browser sessions.
-- [ ] Test offline edits, pending synchronization, session expiry and correct-account reconnection.
-- [ ] Test recovery through independent identity verification and a single-use recovery code.
-- [ ] Export and verify recovery of authenticated test data in an isolated destination.
+- [x] Verify synchronization across two devices or independent browser sessions.
+- [x] Test offline edits, pending synchronization, session expiry and correct-account reconnection.
+- [x] Test recovery through independent identity verification and a single-use recovery code.
+- [x] Export and verify recovery of authenticated test data in an isolated destination.
 - [ ] Verify mainland-China access on an actual tester device if those users are included.
 
 ### 12A. Local account isolation and synchronization — owner walkthrough
@@ -148,9 +148,9 @@ Added December 21, 2026. These checks are pending; the earlier acceptance of Tes
 
 This preview uses a separate local test database. Use fictional notes and test-only passwords. A normal window and an Incognito window provide independent browser storage. For the regular-account side of this local test, use a fictional account representing regular use; do not import everyday personal data or use live credentials.
 
-- [ ] Export notes and Shensha settings from both test accounts before editing.
-- [ ] In a normal window, sign in to the first account and confirm the displayed username.
-- [ ] Choose a date and save `Regular account — isolation check` as its note.
+- [x] Export notes and Shensha settings from both test accounts before editing.
+- [x] In a normal window, sign in to the first account and confirm the displayed username.
+- [x] Choose a date and save `Regular account — isolation check` as its note.
 - [ ] Save a custom Shensha named `Regular account check`, with a target, nature and 命／运 choice. Sync notes and settings, and wait for success confirmation.
 - [ ] In an Incognito window, sign in to the second account (Test 01) and confirm its username. Verify that neither the first account's note nor its custom name appears.
 - [ ] On the same date in Test 01, save `Test 01 — isolation check`. Save a custom Shensha named `Test account check`, using different targets, nature and 命／运 choices. Sync and wait for success confirmation.

@@ -1,3 +1,4 @@
+import {exportEntryArchive,parseEntryArchive,type EntryArchive} from './entryBackup.ts'
 import {notifyStorage,subscribeStorage} from './storageSignals.ts'
 import type {StorageChange} from './storageSignals.ts'
 export interface Note {date:string;text:string;createdAt:string;updatedAt:string;deleted:boolean;operationId:string;revision?:number}
@@ -107,7 +108,7 @@ export interface BackupProvenance {
 }
 export async function exportBackup(){
   const db=await open()
-  return new Promise<{app:string;version:number;exportedAt:string;notes:Note[];history:Note[];outbox:Note[];provenance:BackupProvenance}>((resolve,reject)=>{
+  const backup=await new Promise<{app:string;version:number;exportedAt:string;notes:Note[];history:Note[];outbox:Note[];provenance:BackupProvenance}>((resolve,reject)=>{
     const tx=db.transaction(staging?['notes','history','outbox','meta']:['notes','history','outbox'],'readonly')
     const notes=tx.objectStore('notes').getAll(),history=tx.objectStore('history').getAll(),outbox=tx.objectStore('outbox').getAll()
     const sync=staging?tx.objectStore('meta').get('sync'):null
@@ -120,15 +121,17 @@ export async function exportBackup(){
     }
     tx.onabort=()=>reject(tx.error||new Error('Could not export backup.'))
   })
+  return typeof location!=='undefined'&&new URLSearchParams(location.search).get('entryTrial')==='1'?{...backup,entriesBackup:await exportEntryArchive(storageScope())}:backup
 }
 
-export interface ImportData {notes:Note[];history:Note[]}
+export interface ImportData {notes:Note[];history:Note[];entriesBackup?:EntryArchive}
 function object(value:unknown):Record<string,unknown>{
   if(!value || typeof value!=='object' || Array.isArray(value))throw new Error('Invalid backup record.')
   return value as Record<string,unknown>
 }
 export function parseBackup(value:unknown):ImportData{
   const envelope=object(value)
+  if(envelope.format==='calendar182-entries')return {notes:[],history:[],entriesBackup:parseEntryArchive(envelope)}
   if(envelope.format==='calendar182-portable'&&envelope.version!==1)throw new Error('Unsupported portable archive version.')
   const data=object(envelope.format==='calendar182-portable'?envelope.notesBackup:value),legacy=data.app==='daymark'
   if((!legacy && data.app!=='calendar182')||data.version!==1||!Array.isArray(data.notes))throw new Error('Choose a Calendar182 or Daymark version 1 backup.')
@@ -156,7 +159,7 @@ export function parseBackup(value:unknown):ImportData{
     if(prior&&JSON.stringify(prior)!==JSON.stringify(note))throw new Error('Conflicting backup versions.')
     versions.set(note.operationId,note)
   }
-  return {notes,history:[...versions.values()]}
+  return {notes,history:[...versions.values()],...(data.entriesBackup?{entriesBackup:parseEntryArchive(data.entriesBackup)}:{})}
 }
 export type ImportMode='keep'|'replace'|'merge'
 export function mergeImportedNote(previous:Note|undefined,imported:Note):{action:'added'|'merged'|'unchanged';note:Note|undefined}{

@@ -24,3 +24,11 @@ test('DST months retain unique civil dates',()=>{
  assert.equal(dates.length,month===2?31:30)
  }
 })
+
+test('Month overview fills adjacent dates across year boundaries without changing Year mini calendars',()=>{
+ const dates=monthDates(2026,11,true);assert.equal(dateKey(dates[0]!),'2026-11-29');assert.equal(dateKey(dates.at(-1)!),'2027-01-02');assert.equal(dates.length,35);assert.equal(new Set(dates.map(d=>dateKey(d!))).size,35)
+ assert.equal(monthDates(2026,11)[0],null)
+ assert.equal(monthDates(1901,0,true)[0],null)
+ assert.equal(monthDates(2100,11,true).at(-1),null)
+ const leap=monthDates(2024,1,true);assert.equal(dateKey(leap[0]!),'2024-01-28');assert.equal(dateKey(leap.at(-1)!),'2024-03-02')
+})

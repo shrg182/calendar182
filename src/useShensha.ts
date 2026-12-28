@@ -25,7 +25,7 @@ function useLocalShensha(){
   if(JSON.stringify(current)!==expected)throw Error('Selections changed since the preview. Choose the file again to review the current differences.')
   const next=validateSettings(value),serialized=JSON.stringify(next)
   localStorage.setItem(key,serialized)
-  raw.current=serialized;setSaved(next);setDraft(next);setStatus('Chart indicator settings imported on this device.')
+  raw.current=serialized;setSaved(next);setDraft(next);setStatus('Chart settings imported on this device.')
  }
  return {saved,draft,setDraft,status,dirty,save,reload,checkedSaved,importSettings,conflict:null,resolveConflict:async (_choice:'local'|'remote')=>{},computer:false,syncState:'local',busy:false,ready:true}
 }

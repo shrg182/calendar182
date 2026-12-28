@@ -1,0 +1,34 @@
+# New isolated FREE Node service; never deploy tools/password_preview.mjs.
+services:
+  - type: web
+    name: calendar182-trial
+    runtime: node
+    plan: free
+    branch: dev/invited-login-preview
+    autoDeploy: false
+    buildCommand: node --check prototype/sqlitecloud/node-server.mjs
+    startCommand: node prototype/sqlitecloud/node-server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: CLIENT_URL
+        value: https://shrg182.github.io/calendar182/trial/
+      - key: ENTRY_V2_ENABLED
+        value: "true"
+      - key: PASSWORD_LOGIN_ENABLED
+        value: "false"
+      - key: ALLOWED_GITHUB_IDS
+        value: "30032890"
+      - key: PASSWORD_ADMIN_GITHUB_IDS
+        value: "30032890"
+      - key: SQLITE_CLOUD_GATEWAY
+        value: https://cpoixs1gok.g4.gateway.sqlite.cloud
+      - key: SQLITE_CLOUD_DATABASE
+        value: calendar182_remote_trial.sqlite
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: SQLITE_CLOUD_API_KEY
+        sync: false

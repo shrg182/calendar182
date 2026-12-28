@@ -29,6 +29,10 @@ self.addEventListener('fetch', event => {
   if (!shell && !BUILD.files.includes(resource)) return;
   event.respondWith((async () => {
     const cache = await caches.open(BUILD.cache);
-    return await cache.match(shell ? BUILD.base : resource) || fetch(request);
+    const response=await cache.match(shell ? BUILD.base : resource);
+    // A cached redirect cannot satisfy a navigation with redirect mode "manual".
+    // Rewrap its final HTML body while retaining the document headers.
+    if(shell&&response?.redirected)return new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers});
+    return response || fetch(request);
   })());
 });

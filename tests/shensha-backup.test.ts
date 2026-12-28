@@ -28,3 +28,11 @@ test('custom names persist through backup and validation without changing legacy
  settings.selections.custom1.name='bad\nname';assert.throws(()=>validateSettings(settings))
  settings.selections.custom1.name='<b>贵人</b>';assert.equal(shenshaName('custom1',validateSettings(settings)),'<b>贵人</b>')
 })
+
+test('Health Calendar backup imports targets and retained pillars without inventing missing metadata',()=>{
+ const selections=emptySettings().selections;selections.tiande={enabled:true,targets:['庚']};
+ const input={format:'daymark-shensha',version:1,settings:{...selections,_fourPillars:{birth:{year:'庚寅',month:'癸丑',day:'庚申',hour:''},xun:'甲子'}}};
+ const parsed=parseShenshaBackup(JSON.stringify(input));assert.equal(parsed.source,'Health Calendar');assert.equal(parsed.exportedAt,null);assert.equal(parsed.settings.zone,'');assert.deepEqual(parsed.settings.selections.tiande,selections.tiande);assert.equal(parsed.settings.birth.day,'庚申');assert.equal(parsed.settings.xun,'甲子');
+ assert.throws(()=>parseShenshaBackup(JSON.stringify({...input,version:2})));
+ assert.throws(()=>parseShenshaBackup(JSON.stringify({...input,settings:{...input.settings,unknown:{enabled:false,targets:[]}}})));
+})

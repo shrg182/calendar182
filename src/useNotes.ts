@@ -1,3 +1,5 @@
+import {importEntryArchive} from './entryBackup'
+import {storageScope} from './notes'
 import {useEffect,useRef,useState} from 'react'
 import {noteStore} from './storage'
 import type {ImportData,ImportMode,Note} from './notes'
@@ -24,9 +26,9 @@ export function useNotes(){
     return ()=>window.removeEventListener('beforeunload',protect)
   },[dirty,busy])
   function edit(key:string,text:string){setDrafts(previous=>({...previous,[key]:text}));setStatus('Unsaved changes');setPeerChanged(false)}
-  async function save(){
+  async function save(dates?:string[]){
     if(busy||!ready||saving.current)return
-    const updates=Object.fromEntries(Object.entries(drafts).filter(([key,text])=>text!==(notes[key]?.deleted?'':notes[key]?.text||'')))
+    const updates=Object.fromEntries(Object.entries(drafts).filter(([key,text])=>(!dates||dates.includes(key))&&text!==(notes[key]?.deleted?'':notes[key]?.text||'')))
     saving.current=true
     setBusy(true);setStatus('Saving…')
     try{
@@ -56,6 +58,7 @@ export function useNotes(){
     setBusy(true)
     try{
       const count=await importNotes(data,mode)
+      if(data.entriesBackup)await importEntryArchive(storageScope(),data.entriesBackup,mode)
       const rows=await readNotes()
       setNotes(Object.fromEntries(rows.map(note=>[note.date,note])))
       setDrafts({})
