@@ -24,6 +24,24 @@ jobs:
       - run: npm test
       - run: npm run test:cloud
       - run: npm run build:pages
+      # Build the isolated trial from reviewed source; preserve the normal builds above.
+      - name: Check out reviewed trial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: bd84858d211243ae9798694004ac11e529e2224d
+          path: trial-source
+          persist-credentials: false
+      - name: Install trial dependencies
+        run: npm ci
+        working-directory: trial-source
+      - name: Build separate trial page
+        run: npm run build -- --mode hosted-trial --base=/calendar182/trial/ --outDir=../dist/trial --emptyOutDir
+        working-directory: trial-source
+        env:
+          VITE_SQLITE_CLOUD: '1'
+          VITE_COMPUTER_SYNC: '0'
+          VITE_SQLITE_CLOUD_API: https://calendar182-trial.onrender.com
+          VITE_ENTRY_TRIAL: '1'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:
