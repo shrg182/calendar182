@@ -6,7 +6,7 @@ Updated December 28, 2026. **Not deployed. No remote testing URL is active.**
 
 An actual temporary Cloudflare Worker was deployed using official Wrangler temporary-account support. Its `/check` request returned HTTP503 with `supported:false` for the required native600,000-iteration password operation. This is an observed hosted failure, not an inference from local tests. Password login remains disabled on Cloudflare; do not deploy the password-account trial to the Worker configuration below. The credential-free probe expires with its temporary account; it contains no accounts, secrets or database connection. Its claim link is not part of this package.
 
-The updated package targets **Node24** instead. A Node HTTP adapter and `prototype/sqlitecloud/render.trial.yaml` prepare a separate Render Free service. This is a proposed replacement for the Cloudflare backend only; GitHub Pages and SQLite Cloud retain their roles. No Render account/service has been created. Render access and private provisioning are pending.
+The updated package targets **Node24** instead. A Node HTTP adapter and `prototype/sqlitecloud/render.trial.yaml` prepare a separate Render Free service. The separate Render backend is now live; GitHub Pages and SQLite Cloud retain their roles. The owner provisioned the separate trial database, scoped service credentials and GitHub OAuth application.
 
 ### Node deployment path
 
@@ -69,6 +69,13 @@ Use fictional notes and test-only passwords in regular browser windows:
 6. Export notes backup, verify its multiple-entry count, and import in a separate test workspace. Repeat with Chart settings.
 7. Test offline save/reconnection, deletion/history, conflict behavior and recovery. Report physical-device results separately from automated browser tests.
 
-## Current blocker
+## Published trial — December 28, 2026
 
-The Cloudflare hosted password check has failed. The Node package is prepared, but Render/SQLite Cloud authenticated provisioning access is not connected and the browser access host is unavailable. No remote calendar database/schema changes, account migration, paid resources or full calendar deployment have occurred. A Node hosting connection and separate database credentials are needed before a working cross-device testing link can be provided.
+- Frontend: https://shrg182.github.io/calendar182/trial/
+- Backend: https://calendar182-trial.onrender.com
+- Pages release: `6e4915c1085270070c55497cd3f70e84cef95d24` on main; only the Pages workflow changed. It builds the existing normal/root and cloud pages from main, then adds trial source pinned to `bd84858d211243ae9798694004ac11e529e2224d` under `/trial/`.
+- GitHub Actions run `52430478812` completed successfully. Root, cloud and trial HTML return HTTP 200; trial assets return 200 and reference the separate Render backend.
+- Backend health returns 200/configured; auth options report password login disabled. Owner auth/start reaches GitHub with the Render callback. This does not establish completed owner sign-in, sessions or full synchronization acceptance.
+- Separate database initialization produced 11 application tables. No local accounts or notes were migrated.
+
+Next: owner opens the trial page and signs in with GitHub. After confirming the owner session, enable password login on the isolated Render service for controlled invitation/registration/login/recovery checks. Complete those checks before inviting testers, then follow the two-device checklist above. Local testing accounts do not automatically exist on the hosted service.

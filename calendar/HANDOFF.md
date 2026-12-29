@@ -4,6 +4,10 @@ Updated: 2026-12-02 (America/Detroit). Resume from the current checkpoint below;
 
 ## Current stopping point — read first
 
+### Separate hosted trial published — December 28, 2026
+
+Trial https://shrg182.github.io/calendar182/trial/ now returns 200 with assets pointing to https://calendar182-trial.onrender.com. Main commit 6e4915c changes only Pages CI, preserving normal root/cloud builds and adding trial pinned to bd84858. Actions run 52430478812 succeeded. Render configured health and auth/start callback checks pass; password login stays false. Owner must complete GitHub sign-in next; hosted password account and physical two-device acceptance remain pending. See docs/HOSTED_TRIAL_SETUP.md. Do not migrate local data or enable tester invitations before acceptance.
+
 ### selecting order of the earthly branch list for 金舆 - December 9
 
 Stopped during adjusting shensha setting before doing
