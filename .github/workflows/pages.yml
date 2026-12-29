@@ -28,7 +28,7 @@ jobs:
       - name: Check out reviewed trial
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ae7dc73d9236e1f040c4c87cf02d0a559cf3ab11
+          ref: 21577977270d7b039211bd26f6214a0180ea2f74
           path: trial-source
           persist-credentials: false
       - name: Install trial dependencies
