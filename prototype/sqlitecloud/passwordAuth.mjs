@@ -47,7 +47,8 @@ export async function passwordRoute(ctx){
    const users=await query('SELECT account,credential_version FROM c182_users WHERE username=? AND disabled=0',[username]);
    if(users.length!==1)fail(404,'Active account not found.');account=users[0].account;version=users[0].credential_version;
   }
-  const code=randomToken(),expires=time+(data.kind==='invite'?86400:1800);
+  if(data.kind==='recover')await query("DELETE FROM c182_invitations WHERE kind='recover' AND account=?",[account]);
+  const code=randomToken(),expires=time+(data.kind==='invite'?86400:3600);
   await query('INSERT INTO c182_invitations VALUES (?,?,?,?,?,?)',[await digest(code),data.kind,account,expires,session.account,version]);
   return json({kind:data.kind,code,expiresAt:new Date(expires*1000).toISOString()});
  }

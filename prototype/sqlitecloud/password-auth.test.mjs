@@ -68,12 +68,12 @@ test('credential-version binding rejects sessions even when post-recovery sessio
  h.db.prepare('UPDATE c182_users SET credential_version=credential_version+1 WHERE account=?').run(a.account);
  assert.equal((await h.request('/api/session',undefined,a.token)).status,401);
 });
-test('older recovery codes are invalidated by a completed recovery',async t=>{
+test('issuing a replacement recovery code invalidates the previous code immediately',async t=>{
  const h=fixture(t,settings),owner=await h.login();await invited(h,owner);
  const issue=async()=>(await (await h.request('/api/invitations',{kind:'recover',username:'tester_one'},owner.token)).json()).code;
  const first=await issue(),second=await issue();
- assert.equal((await h.request('/auth/recover',{recovery:first,password:'first replacement passphrase'})).status,200);
- assert.equal((await h.request('/auth/recover',{recovery:second,password:'second replacement passphrase'})).status,403);
+ assert.equal((await h.request('/auth/recover',{recovery:first,password:'first replacement passphrase'})).status,403);
+ assert.equal((await h.request('/auth/recover',{recovery:second,password:'second replacement passphrase'})).status,200);
 });
 test('additive migration preserves legacy notes, settings, sessions and service epoch',async()=>{
  const {DatabaseSync}=await import('node:sqlite'),{readFileSync}=await import('node:fs');
@@ -113,4 +113,16 @@ test('registered spelling is preserved while login and uniqueness remain case-in
  assert.equal(h.db.prepare('SELECT display_username FROM c182_users').get().display_username,null);
  const adopted=await data(await h.request('/auth/password',{username:'CaLeNdAr182',password}));assert.equal(adopted.body.login,'CaLeNdAr182');
  assert.equal((await (await h.request('/auth/password',{username:'CALENDAR182',password})).json()).login,'CaLeNdAr182');
+});
+
+test('invitation lasts 24 hours and recovery lasts one hour',async t=>{
+ const h=fixture(t,settings),owner=await h.login();await invited(h,owner);
+ const start=Date.parse('2026-12-02T15:00:00Z');
+ const invite=await data(await h.request('/api/invitations',{kind:'invite'},owner.token));
+ const recovery=await data(await h.request('/api/invitations',{kind:'recover',username:'tester_one'},owner.token));
+ assert.equal(Date.parse(invite.body.expiresAt)-start,86400*1000);
+ assert.equal(Date.parse(recovery.body.expiresAt)-start,3600*1000);
+ h.advance(3600);
+ assert.equal((await h.request('/auth/recover',{recovery:recovery.body.code,password:'replacement synthetic passphrase'})).status,403);
+ assert.equal((await h.request('/auth/register',{invitation:invite.body.code,username:'later_tester',password})).status,200);
 });
