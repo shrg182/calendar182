@@ -8,7 +8,7 @@ import {CloudStaging} from './CloudStaging.tsx'
 
 import {configureLocalTestStorage} from './notes'
 // A hosted trial always uses entry storage, including after offline reopening.
-if(import.meta.env.VITE_ENTRY_TRIAL==='1'){const url=new URL(location.href);url.searchParams.set('entryTrial','1');history.replaceState(null,'',url.pathname+url.search+url.hash)}
+if(import.meta.env.VITE_ENTRY_TRIAL==='1'){document.title='Calendar182 Trial · 测试版';const url=new URL(location.href);url.searchParams.set('entryTrial','1');history.replaceState(null,'',url.pathname+url.search+url.hash)}
 const localTest=import.meta.env.VITE_SQLITE_CLOUD!=='1'&&import.meta.env.VITE_COMPUTER_SYNC!=='1'&&new URLSearchParams(location.search).get('testProfile')==='01'
 if(localTest)configureLocalTestStorage()
 

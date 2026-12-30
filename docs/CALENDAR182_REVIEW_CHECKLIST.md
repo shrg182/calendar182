@@ -290,3 +290,10 @@ Switching clears only this tab's sign-in identity and attempts to revoke its ses
 - [ ] On a physical phone, check selection handles and keyboard behavior while applying formatting.
 
 Notes continue to store Markdown as plain text. No account, database schema or synchronization protocol changes are included. Font family, text color, images and a full visual editor remain later work.
+
+## December 30 — distinguish the trial site
+
+- [ ] The trial sign-in heading and browser tab read **Calendar182 Trial · 测试版**.
+- [ ] The subtitle reads **Test accounts, notes, and chart settings in a separate workspace.**
+- [ ] After sign-in, a small **Trial** badge appears beside Calendar; the account banner identifies Calendar182 Trial.
+- [ ] Check the heading and badge on phone and desktop. This label is build-specific; the existing normal and cloud sites retain their current identities.

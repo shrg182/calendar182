@@ -368,3 +368,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .note-markdown>:last-child{margin-bottom:0}
 
 .note-editor-preview .note-reading-preview{margin:0;padding:0;border:0}
+
+.trial-sign-in>h1{font-family:inherit;font-size:clamp(26px,4vw,34px);font-weight:650;letter-spacing:normal;line-height:1.35;margin:0 0 12px}
+.brand .trial-badge{font:inherit;font-size:12px;font-weight:400;line-height:1.4;padding:3px 7px;border-radius:6px;background:var(--selected);color:var(--accent)}
+@media(max-width:600px){.brand:has(.trial-badge){font-size:21px;gap:8px}.brand .trial-badge{font-size:11px;padding:3px 5px}}
