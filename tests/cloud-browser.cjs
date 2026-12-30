@@ -62,7 +62,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await openProfile(a.page,'Chart settings');
   await a.page.getByLabel('Calculation time zone',{exact:true}).fill('America/Detroit');
   const uploadedSettings=a.page.waitForResponse(r=>r.url()===base+'/api/shensha'&&r.request().method()==='POST'&&r.status()===200,{timeout:30000});
-  await a.page.getByRole('button',{name:'Save Chart indicators selections',exact:true}).click();await uploadedSettings;
+  await a.page.getByRole('button',{name:'Save',exact:true}).click();await uploadedSettings;
   await aSync.getByText('Saved notes and Chart settings synced. Unsaved drafts stay here.',{exact:true}).waitFor();
   await a.page.getByRole('button',{name:'Back to calendar',exact:true}).click();
   await a.page.evaluate(async()=>{await navigator.serviceWorker.ready});

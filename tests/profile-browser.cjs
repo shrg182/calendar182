@@ -35,7 +35,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.getByRole('button',{name:'Back to calendar',exact:true}).click();assert.equal(await page.getByLabel('Daily note',{exact:true}).inputValue(),'Draft survives Profile and education');
   await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByText('1 note saved on this device.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Profile',exact:true}).click();await open('Settings');assert.equal(await page.getByLabel('Calculation time zone',{exact:true}).inputValue(),'Asia/Shanghai');
-  await page.getByRole('button',{name:'Save Chart indicators selections',exact:true}).click();await open('Backups & data');
+  await page.getByRole('button',{name:'Save',exact:true}).click();await open('Backups & data');
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export Chart settings',exact:true}).click();assert.ok((await download).suggestedFilename().startsWith('calendar182-shensha-'));
   assert.deepEqual(errors,[]);await page.screenshot({path:'/tmp/calendar182-profile.png',fullPage:true});
   console.log('PASS: local Profile sections, responsive layout, all lessons, focus, note and settings draft preservation, backup guards and export.');

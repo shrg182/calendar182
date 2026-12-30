@@ -339,3 +339,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media(max-width:1279px){
  .calendar-mode-nav .calendar-view-buttons>button[aria-pressed=true]{background:var(--selected);color:var(--text);font-weight:400}
 }
+
+.shensha-settings-actions .note-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:420px}
+.shensha-settings-actions .note-actions button{min-width:0;min-height:44px;font-weight:400}
+.settings-action-help{font-size:13px;line-height:1.6;margin:14px 0 0}
+.settings-action-help>div{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;margin:8px 0}
+.settings-action-help dt{font-weight:600}.settings-action-help dd{margin:0}
+.settings-back-link{margin:20px 0 0}.settings-back-link a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}

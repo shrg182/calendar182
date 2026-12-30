@@ -13,7 +13,7 @@ export function FourPillarShensha({model}:{model:ReturnType<typeof useShensha>})
   model.setDraft({...model.draft,birth:{...birth,[scope]:chars.every(c=>c===' ')?'':chars.join('')}})
  }
  function initialize(){try{const value=initializeShensha(validateSettings(model.draft));setPreview({source,value});setMessage('Preview only. Review the changes, then apply and save.')}catch(error){setPreview(null);setMessage(error instanceof Error?error.message:'Check the entered pillars.')}}
- function apply(){if(!validPreview||!preview)return;model.setDraft(preview.value);setPreview(null);setMessage('Initialization applied to the editor. Save Chart indicators selections to keep it.')}
+ function apply(){if(!validPreview||!preview)return;model.setDraft(preview.value);setPreview(null);setMessage('Applied to editor. Click Save to update the calendar.')}
  function resetInputs(){
   if(!window.confirm('Clear all four pillar inputs and 旬 in the editor? Chart indicators selections, custom names and time zone will be kept. Changes take effect only after Save.'))return
   model.setDraft({...model.draft,birth:{year:'',month:'',day:'',hour:''},xun:''});setPreview(null);setMessage('Reset inputs affects the editor only. Save to keep edits, or Load saved selections to restore the saved version.')

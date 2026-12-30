@@ -264,3 +264,9 @@ These checks apply to the separate hosted trial after its mobile-layout release,
 Automated Chrome checks at 320, 390, 768 and 1280 pixels cover controls, draft retention and page overflow. They do not substitute for physical-device keyboard checks. Next planned work: basic Markdown formatting toolbar, then mobile usability follow-up. Notes storage and synchronization have not been changed by this layout update.
 
 Mobile follow-up: Week cards are wider and permit six excerpt lines per note (plus its heading); Month shows a short multi-line preview while preserving all seven date columns. Please compare long notes with and without titles on a physical phone.
+
+## December 30 — clearer Chart settings actions
+
+- [ ] Confirm **Save · Load · Reset** appear on one row with explanations below. Load restores this device's saved version; Sync now transfers saved settings.
+- [ ] After applying initialization, follow the reminder to click Save before returning to the calendar.
+- [ ] At the page bottom, use **Back to settings controls**. Confirm it returns to the existing controls and retains unsaved edits. There is only one settings Save button.
