@@ -55,6 +55,12 @@ function CloudWorkspace({session,client,base,initiallyVerified,passwordEnabled,o
   setAuthBusy(true)
   try{if(localOwner)onSession(await client.reconnectLocalOwner(session));else await githubSignIn(base,client,session);setVerified(true);setError(null);setWake(n=>n+1);notifySessionChanged()}catch(e){setError(e instanceof Error?e.message:'Sign-in failed.')}finally{setAuthBusy(false)}
  }
+ async function switchAccount(){
+  if(running.current||changing.current||authBusy)return
+  if(!window.confirm('Switch accounts? Save or copy any unsaved edits first. Unsaved edits will be lost when this page reloads. Saved notes, Chart settings and pending synchronization stay with the current account.'))return
+  setAuthBusy(true)
+  try{await client.leaveAccount();window.location.reload()}catch{setError('Could not leave this account. Retry switching accounts.');setAuthBusy(false)}
+ }
  async function logout(all:boolean){
   if(running.current||authBusy)return
   if(!window.confirm('Save or copy all unsaved drafts before signing out. Saved notes and pending edits stay in this browser. Continue signing out?'))return
@@ -89,7 +95,7 @@ function CloudWorkspace({session,client,base,initiallyVerified,passwordEnabled,o
  },[verified,enabled,session,client,wake])
  return <ComputerStorageContext.Provider value={{provider:'sqlitecloud',account:session.account,accountLabel:session.login,signOut:(all)=>void logout(all),enabled:enabled===true,busy:busy||authBusy||enabled===null,syncing:busy,canSync:verified&&!busy&&!authBusy&&enabled===true,syncError:error,syncNow:()=>setWake(n=>n+1),select}}>
   {localPasswordPreview&&<aside className="test-profile-banner"><strong>Local development · Fictional accounts only</strong><p>Data is stored in a separate local test database. No live SQLite Cloud or personal calendar data is used.</p></aside>}
-  <aside className="computer-sync" aria-label="Cloud synchronization"><strong>SQLite Cloud preview · {session.login}</strong><p>Cloud notes are separate from your existing Mac and local-only notes. Saved changes synchronize while this page is open.</p><button disabled={busy||authBusy||enabled!==true||!verified} onClick={()=>setWake(n=>n+1)}>Sync now</button>{!verified&&(session.account.startsWith('c182-')?<PasswordLogin client={client} expected={session} onSession={next=>{onSession(next);setVerified(true);setError(null);setWake(n=>n+1);notifySessionChanged()}}/>:<button disabled={authBusy} onClick={()=>void reconnect()}>{localOwner?'Reconnect local owner':'Sign in again with GitHub'}</button>)}<p role="status">{status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p>{error&&<p role="alert">{error}</p>}</aside>
+  <aside className="computer-sync" aria-label="Cloud synchronization"><strong>SQLite Cloud preview · {session.login}</strong><p>Cloud notes are separate from your existing Mac and local-only notes. Saved changes synchronize while this page is open.</p><button disabled={busy||authBusy||enabled!==true||!verified} onClick={()=>setWake(n=>n+1)}>Sync now</button><button disabled={busy||authBusy||enabled===null} onClick={()=>void switchAccount()}>Switch account</button>{!verified&&(session.account.startsWith('c182-')?<PasswordLogin client={client} expected={session} onSession={next=>{onSession(next);setVerified(true);setError(null);setWake(n=>n+1);notifySessionChanged()}}/>:<button disabled={authBusy} onClick={()=>void reconnect()}>{localOwner?'Reconnect local owner':'Sign in again with GitHub'}</button>)}<p role="status">{status}</p><p><a href={deviceCalendarUrl}>Open this device’s calendar</a></p>{error&&<p role="alert">{error}</p>}</aside>
   {passwordEnabled&&verified&&session.account.startsWith('github-')&&<InvitationAdmin client={client}/>}
   <App/>
  </ComputerStorageContext.Provider>

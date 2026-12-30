@@ -270,3 +270,12 @@ Mobile follow-up: Week cards are wider and permit six excerpt lines per note (pl
 - [ ] Confirm **Save · Load · Reset** appear on one row with explanations below. Load restores this device's saved version; Sync now transfers saved settings.
 - [ ] After applying initialization, follow the reminder to click Save before returning to the calendar.
 - [ ] At the page bottom, use **Back to settings controls**. Confirm it returns to the existing controls and retains unsaved edits. There is only one settings Save button.
+
+## December 30 — switching accounts on one device
+
+- [ ] From an active or expired session, choose **Switch account** near Sync now. Save or copy unsaved edits before confirming; switching reloads the page.
+- [ ] Cancel once and confirm the current workspace remains open.
+- [ ] Confirm switching, then sign in with a different tester account. The reconnect form continues to require the same account until Switch account is chosen.
+- [ ] Verify the second account cannot see the first account's notes or Chart settings. Switch back and verify the original saved data remains.
+
+Switching clears only this tab's sign-in identity and attempts to revoke its session. Saved account data and pending synchronization remain in their separate browser databases. An expired or unreachable session does not prevent switching. Unsaved editor changes must be saved or copied before the reload.

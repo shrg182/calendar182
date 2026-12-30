@@ -45,7 +45,13 @@ export function createCloudClient(base:string,storage:Storage,fetcher:typeof fet
   await request(all?'/auth/logout-all':'/auth/logout',{})
   token='';storage.removeItem(key);storage.removeItem(rememberedKey)
  }
- return {api,remember,remembered,accept,logout,
+ // Account storage is selected once per page load. Leave only the tab's identity;
+ // reload before selecting another account, retaining account-scoped databases.
+ async function leaveAccount(){
+  try{await request('/auth/logout',{})}catch{/* Expired/offline sessions must still allow leaving this tab. */}
+  token='';storage.removeItem(key);storage.removeItem(rememberedKey)
+ }
+ return {api,remember,remembered,accept,logout,leaveAccount,
   options:async()=>{try{const value=await request('/auth/options',undefined,undefined,'') as {passwordLogin?:boolean};return value.passwordLogin===true}catch{return false}},
   register:(invitation:string,username:string,password:string)=>request('/auth/register',{invitation,username,password},undefined,''),
   recover:(recovery:string,password:string)=>request('/auth/recover',{recovery,password},undefined,''),

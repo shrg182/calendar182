@@ -52,3 +52,15 @@ test('password login accepts opaque app identities without storing credentials a
  assert.equal(client.remembered()?.account,session.account)
  assert.equal(calls.at(-1)?.path,'https://app-login.example/auth/logout')
 })
+
+test('explicit account switch forgets tab authentication even after expiry without deleting account data',async()=>{
+ const storage=memory();let expired=false;
+ const accountA={...identity,account:'c182-'+'1'.repeat(64),login:'tester_one',token:'a'.repeat(64)};
+ const accountB={...identity,account:'c182-'+'2'.repeat(64),login:'tester_two',token:'b'.repeat(64)};
+ let next=accountA;
+ const client=createCloudClient('https://switch.example',storage,async url=>String(url).endsWith('/auth/logout')?Response.json({}, {status:expired?401:200}):Response.json(next));
+ await client.passwordSignIn('tester_one','fictional test password');
+ storage.setItem('account-data-sentinel','retained');expired=true;
+ await client.leaveAccount();assert.equal(client.remembered(),null);assert.equal(storage.getItem('calendar182.cloud-session.v1:https://switch.example'),null);assert.equal(storage.getItem('account-data-sentinel'),'retained');
+ next=accountB;await client.passwordSignIn('tester_two','different fictional password');assert.equal(client.remembered()?.account,accountB.account);
+});
