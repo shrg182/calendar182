@@ -267,3 +267,48 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .month-dates .date[data-outside-month=true] .month-date-number{color:#7c8982;font-weight:400}
 .month-dates .date[data-outside-month=true] .month-date-header small{color:#7c8982}
 .month-dates .date[data-outside-month=true].selected .month-date-header{background:var(--selected)}
+
+/* Mobile Month/Week workspace: collapse controls without unmounting drafts. */
+.calendar-controls-body{display:contents}
+.mobile-panel-toggle{display:none!important}
+.selected-day-panel-body>.details{margin:0;padding:0;border:0;box-shadow:none}
+@media(max-width:1279px){
+ .month-workspace>.calendar-mode-nav{display:block;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+ .month-workspace .mobile-panel-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:var(--surface-subtle);color:var(--text);font:inherit;font-size:16px;font-weight:400;text-align:left}
+ .calendar-mode-nav .calendar-controls-body{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+ .calendar-mode-nav .calendar-controls-body>button{min-width:0;padding:10px 4px;font-size:16px;font-weight:400}
+ .month-workspace .calendar-mode-nav[data-mobile-open=false] .calendar-controls-body{display:none}
+ .calendar-controls-body>.sidebar-content-controls,.calendar-controls-body>.calendar-shortcuts{grid-column:1/-1}
+ .month-workspace .month-side-details{padding:12px;max-height:none;position:static;overflow:visible}
+ .month-side-details[data-mobile-open=false] .selected-day-panel-body{display:none}
+ .selected-day-panel-body{padding-top:16px}
+ .month-side-details .selected-day-group{display:none}
+ .entry-note-card textarea{font-family:inherit}
+ .month-side-details .day-category-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .month-side-details .day-category-menu>button,.month-side-details .category-placeholder{font-size:14px;padding:10px;min-width:0}
+ .month-side-details .entry-note-card textarea,.month-side-details .note-editor textarea{min-height:220px;font-size:16px;line-height:1.6}
+ .month-side-details input,.month-side-details textarea{max-width:100%;font-size:16px}
+ .month-side-details .selected-date-save{margin-top:12px}
+}
+@media(max-width:600px){
+ .app{padding-top:8px}
+ .month-workspace>.calendar-main{padding:10px 4px}
+ .month-dates{gap:3px}
+ .month-dates .date,.month-dates .date.has-note{padding:0;min-height:68px}
+ .month-date-header{padding:6px 1px}
+ .month-dates .month-cell-body{max-height:130px;overflow:hidden;padding:4px 2px}
+ .month-dates .date-pillar-line{font-size:10px;column-gap:1px}
+ .month-dates .calendar-entry-summary{padding:4px 3px;font-size:11px}
+ .month-dates .summary-badge{font-size:10px;padding:3px 2px}
+ .horizontal-week .week-scroll{scroll-snap-type:x proximity;scroll-padding-inline:8px;-webkit-overflow-scrolling:touch}
+ .horizontal-week .rolling-week{min-width:0;grid-template-columns:repeat(7,minmax(155px,42vw));gap:8px}
+ .horizontal-week .week-column{scroll-snap-align:center}
+ .horizontal-week .week-column>button{min-height:88px;font-size:16px}
+ .horizontal-week .week-lunar{display:block;font-size:12px}
+ .horizontal-week .week-preview{padding:8px;min-height:70px;max-height:320px}
+ .horizontal-week .calendar-entry-summary{font-size:13px}
+ .horizontal-week .week-preview>.date-pillar-line{font-size:12px}
+ .frame-month-navigation{gap:0;width:100%}
+ .frame-month-navigation .calendar-heading-button{white-space:normal;font-size:16px;line-height:1.4;padding:8px 4px}
+ .frame-month-navigation>button{flex-shrink:0;padding:0 6px}
+}
