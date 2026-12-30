@@ -279,3 +279,14 @@ Mobile follow-up: Week cards are wider and permit six excerpt lines per note (pl
 - [ ] Verify the second account cannot see the first account's notes or Chart settings. Switch back and verify the original saved data remains.
 
 Switching clears only this tab's sign-in identity and attempts to revoke its session. Saved account data and pending synchronization remain in their separate browser databases. An expired or unreachable session does not prevent switching. Unsaved editor changes must be saved or copied before the reload.
+
+## December 30 — basic note formatting
+
+- [ ] Select text in a note and try **Bold**, **Italic**, **Heading**, **Bullets**, and **Numbered**. Ctrl/Cmd+B and Ctrl/Cmd+I also work in the editor.
+- [ ] Select a link label, choose **Link**, enter an https:// address and choose **Insert link**.
+- [ ] Toggle **Preview** to see formatting; toggle it off to keep editing. Preview does not save.
+- [ ] Click the entry's **Save**, reopen the page and confirm formatting remains. Check the same note on another signed-in device after sync.
+- [ ] In Day view and the full contents below Month/Week, confirm headings, lists, emphasis and clickable links display correctly.
+- [ ] On a physical phone, check selection handles and keyboard behavior while applying formatting.
+
+Notes continue to store Markdown as plain text. No account, database schema or synchronization protocol changes are included. Font family, text color, images and a full visual editor remain later work.
