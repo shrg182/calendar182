@@ -312,3 +312,30 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .frame-month-navigation .calendar-heading-button{white-space:normal;font-size:16px;line-height:1.4;padding:8px 4px}
  .frame-month-navigation>button{flex-shrink:0;padding:0 6px}
 }
+
+/* Keep view navigation in reach; only secondary controls collapse. */
+.calendar-view-buttons{display:contents}
+@media(max-width:1279px){
+ .calendar-mode-nav .calendar-view-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+ .calendar-mode-nav .calendar-view-buttons>button{width:100%;min-width:0;min-height:44px;padding:8px 4px;font-size:16px;font-weight:400}
+ .month-workspace .calendar-mode-nav>.mobile-panel-toggle{margin-top:10px}
+ .calendar-mode-nav .calendar-controls-body{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .month-dates .month-cell-body{max-height:240px}
+ .month-dates .calendar-entry-heading{-webkit-line-clamp:1}
+ .month-dates .calendar-entry-summary[data-has-title=false] .calendar-entry-heading{-webkit-line-clamp:3}
+ .month-dates .calendar-entry-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin-top:3px;font-size:11px;line-height:1.5}
+ .month-dates .month-note{-webkit-line-clamp:3}
+ .horizontal-week .rolling-week{grid-template-columns:repeat(7,minmax(220px,70vw))}
+ .horizontal-week .week-preview{min-height:180px;max-height:none}
+ .week-preview .calendar-entry-heading{-webkit-line-clamp:2}
+ .week-preview .calendar-entry-summary[data-has-title=false] .calendar-entry-heading{-webkit-line-clamp:6}
+ .week-preview .calendar-entry-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:anywhere;margin-top:4px;font-size:13px;line-height:1.6}
+ .week-preview .calendar-entry-summary[data-has-title=false] .calendar-entry-excerpt{-webkit-line-clamp:6}
+ .horizontal-week .week-note{-webkit-line-clamp:8}
+}
+
+@media(max-width:1279px){
+ .calendar-mode-nav .calendar-view-buttons>button[aria-pressed=true]{background:var(--selected);color:var(--text);font-weight:400}
+}

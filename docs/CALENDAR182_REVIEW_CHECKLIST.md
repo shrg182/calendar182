@@ -254,7 +254,7 @@ Titles are stored as the first Markdown heading (`# Title`) in the existing plai
 
 These checks apply to the separate hosted trial after its mobile-layout release, not the regular cloud calendar. Existing account/synchronization checks continue independently.
 
-- [ ] On a phone or tablet, open **Calendar controls**, switch Month/Week, and use Notes / Chart indicators. The controls collapse after choosing a view.
+- [ ] On a phone or tablet, use the visible **Year · Month · Week · Day** row. Open **Options** for Notes / Chart indicators and tools; Options closes after choosing a view.
 - [ ] In Month, select a date. Open **Daily notes** below the calendar and confirm the editor fits the screen.
 - [ ] Type an unsaved draft, collapse and reopen the selected-date panel, and verify the draft remains. Save with the entry's **Save** button.
 - [ ] In Week, scroll horizontally through the seven date cards and select another date. The page itself should not overflow sideways.
@@ -262,3 +262,5 @@ These checks apply to the separate hosted trial after its mobile-layout release,
 - [ ] Confirm the desktop three-column frame still works.
 
 Automated Chrome checks at 320, 390, 768 and 1280 pixels cover controls, draft retention and page overflow. They do not substitute for physical-device keyboard checks. Next planned work: basic Markdown formatting toolbar, then mobile usability follow-up. Notes storage and synchronization have not been changed by this layout update.
+
+Mobile follow-up: Week cards are wider and permit six excerpt lines per note (plus its heading); Month shows a short multi-line preview while preserving all seven date columns. Please compare long notes with and without titles on a physical phone.
