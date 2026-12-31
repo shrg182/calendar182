@@ -297,3 +297,9 @@ Notes continue to store Markdown as plain text. No account, database schema or s
 - [ ] The subtitle reads **Test accounts, notes, and chart settings in a separate workspace.**
 - [ ] After sign-in, a small **Trial** badge appears beside Calendar; the account banner identifies Calendar182 Trial.
 - [ ] Check the heading and badge on phone and desktop. This label is build-specific; the existing normal and cloud sites retain their current identities.
+
+## December 30 — note action rows
+
+- [ ] Beneath each note, confirm **Save · Delete · status** are grouped together. The status can wrap on narrow screens while the buttons stay together.
+- [ ] After the last note, confirm **+ New entry · Save all** share one row. There is no duplicate Save all in Entry management or above the category contents.
+- [ ] Confirm Save affects its own note and Save all saves the edited notes for the selected date. Delete remains a confirmed editor change; use Save all to apply it.
