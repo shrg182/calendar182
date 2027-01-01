@@ -303,3 +303,14 @@ Notes continue to store Markdown as plain text. No account, database schema or s
 - [ ] Beneath each note, confirm **Save · Delete · status** are grouped together. The status can wrap on narrow screens while the buttons stay together.
 - [ ] After the last note, confirm **+ New entry · Save all** share one row. There is no duplicate Save all in Entry management or above the category contents.
 - [ ] Confirm Save affects its own note and Save all saves the edited notes for the selected date. Delete remains a confirmed editor change; use Save all to apply it.
+
+## January 1 — mobile editing interaction review
+
+- [ ] Select Chinese or English words, then format them. Confirm only the intended text changes and another note stays unchanged.
+- [ ] In a long note, scroll within the textarea and select text. Toggle Preview on and off; confirm the cursor/selection and textarea scroll position are restored.
+- [ ] Open Link and cancel. Confirm editing focus and selection return to the note. If the note changes while the link dialog is open, insertion must request a new selection instead of changing the wrong text.
+- [ ] With the phone's Chinese keyboard, finish a composing word before formatting. Formatting and Preview controls wait until composition finishes; Enter while composing a link address must not insert it prematurely.
+- [ ] In Day view, dragging or scrolling within note controls must not change the date. Swiping the date heading still changes the day.
+- [ ] With the actual keyboard visible, confirm the current typing line and Save can be reached by normal scrolling. Also test long-note selection handles, keyboard dismissal and reopening.
+
+Automated Chrome checks cover selection/scroll restoration, simulated composition events, link cancellation/stale selections, control gesture exclusion, Save/reload and 320/390/1280 layouts. Actual mobile keyboard visibility and selection handles require physical-device acceptance; these are not claimed as automated results. No new Save controls, storage changes, timeout changes or synchronization protocol changes are included.

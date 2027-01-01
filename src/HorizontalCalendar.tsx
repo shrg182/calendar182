@@ -25,7 +25,7 @@ export function HorizontalCalendar({view,date,selected,today,settings,note,onDat
  const atStart=view==='day'?dateKey(active)==='1901-01-01':start<=min
  const atEnd=view==='day'?dateKey(active)==='2100-12-31':start>=lastStart
  function move(delta:number){if(delta<0?atStart:atEnd)return;onMove(delta)}
- function interactive(target:EventTarget|null){return target instanceof Element&&Boolean(target.closest('input,textarea,select,[contenteditable="true"],.note-editor,.history,.week-scroll'))}
+ function interactive(target:EventTarget|null){return target instanceof Element&&Boolean(target.closest('input,textarea,select,[contenteditable="true"],.note-editor,.note-text-editor,.entry-note-card,.entry-collection-actions,.day-entry-tools,button,a,summary,.history,.week-scroll'))}
  function down(e:PointerEvent){if(interactive(e.target)||e.button!==0)return;pointer.current={x:e.clientX,y:e.clientY,id:e.pointerId};ignoreClick.current=false}
  function up(e:PointerEvent){const p=pointer.current;pointer.current=null;if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){ignoreClick.current=true;move(dx<0?1:-1)}}
  function wheel(e:WheelEvent){if(interactive(e.target)||Math.abs(e.deltaX)<25||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const now=Date.now();if(now-wheelTime.current>450){wheelTime.current=now;move(e.deltaX>0?1:-1)}}

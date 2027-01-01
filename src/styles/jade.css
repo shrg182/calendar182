@@ -380,3 +380,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .entry-collection-actions .new-entry-action{width:auto;margin:0}
 .entry-collection-actions>button{min-height:44px}
 .entry-collection-status{font-size:13px;line-height:1.5;margin:8px 0 0}
+
+/* Preserve native text selection and scrolling inside the Day swipe surface. */
+.horizontal-swipe .note-text-editor{touch-action:auto}
+.note-format-toolbar button,.entry-save-actions button,.entry-collection-actions button{touch-action:manipulation;scroll-margin-block:16px}
+.note-text-editor textarea{scroll-margin-block:16px}
